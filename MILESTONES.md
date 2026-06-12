@@ -19,5 +19,10 @@
 - Restored `core_claim_plus` after the completed subtraction run reached 0.9994 exact-match accuracy on 5,000 held-out examples with one numeric token and 6,400 training examples.
 - The multiplication segment was cancelled before completion because the 6,400-example run overfit badly; a larger-data retry is prepared.
 
+### [2026-06-12 23:15] - core_claim_plus
+- Completed a 50,000-example multiplication retry without errors.
+- Scored FoNE at 0.1778 exact-match accuracy and 0.8004 digit accuracy on 5,000 held-out multiplication examples.
+- This improves on the failed 6,400-example attempt but remains far below the paper's 0.9856 result, so a 360,000-example paper-scale retry is prepared.
+
 ## Stop Justification
 - Not stopped; continuing from the validated `core_claim_plus` result toward the multiplication Table 1 setting.

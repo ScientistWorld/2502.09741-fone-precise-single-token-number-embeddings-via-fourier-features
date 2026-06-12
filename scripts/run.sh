@@ -1,7 +1,7 @@
 #!/bin/bash
-# Expansion run: retry the Table 1 multiplication task using the same
-# single-token number embedding, Fourier digit loss, and scratch Llama-style
-# decoder backbone as the validated decimal-addition and subtraction runs.
+# Expansion run: train the Table 1 multiplication task at the paper's
+# 360k-example scale using the same single-token number embedding, Fourier
+# digit loss, and scratch Llama-style decoder backbone as the validated runs.
 
 set -e
 
@@ -11,12 +11,12 @@ rm -rf checkpoints/fone_multiplication
 
 python method/fone.py \
   --task multiplication \
-  --train-size 50000 \
-  --val-size 2000 \
+  --train-size 360000 \
+  --val-size 5000 \
   --test-size 5000 \
-  --epochs 40 \
-  --batch-size 1024 \
-  --lr 0.001 \
+  --epochs 12 \
+  --batch-size 2048 \
+  --lr 0.0015 \
   --warmup-fraction 0.05 \
   --min-lr-ratio 0.1 \
   --d-model 384 \
