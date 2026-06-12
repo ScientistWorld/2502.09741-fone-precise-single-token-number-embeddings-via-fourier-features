@@ -25,10 +25,10 @@
     "multiplication_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.1778,
+          "exact_match_accuracy": 0.8628,
           "tokens_per_number": 1.0,
           "param_count_M": 13.426944,
-          "train_size": 50000,
+          "train_size": 360000,
           "test_size": 5000
         }
       }

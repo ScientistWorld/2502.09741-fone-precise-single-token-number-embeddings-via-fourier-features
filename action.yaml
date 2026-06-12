@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Retry FoNE multiplication with 50k training examples after the 6.4k run overfit; keep completed decimal-addition and subtraction scores and evaluate all available artifacts."
+notes: "Retry FoNE multiplication at the paper's 360k training-example scale after the 50k run reached 0.1778 exact match; evaluate merged decimal, subtraction, and multiplication artifacts."
