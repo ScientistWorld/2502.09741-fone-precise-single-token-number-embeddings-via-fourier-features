@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "Run first GPU smoke experiment for FoNE vs digit-wise decimal addition; verifies container, training, artifact writing, and evaluation."
+test: false
+milestone: method_runs
+notes: "Run larger 6-digit decimal addition reproduction: 6400 training examples, larger FoNE model for 100 epochs, same-data digit-wise baseline for comparison, with digit-accuracy diagnostics."
