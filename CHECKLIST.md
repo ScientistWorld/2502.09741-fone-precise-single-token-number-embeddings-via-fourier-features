@@ -8,7 +8,7 @@
 
 ## Scoring
 - [x] `scoring/reference.json` - paper's reported numbers
-- [ ] Workspace validated via `python validate.py`
+- [x] Workspace validated via `python validate.py --compare`
 - [x] `scoring/scores.json` - reproduced numbers
 - [x] `scoring/EXPERIMENTS.md`
 - [x] `scoring/TARGETS.md`
@@ -35,8 +35,8 @@
 
 ## Milestones
 - [x] `method_runs`
-- [ ] `core_claim`
-- [ ] `core_claim_plus`
+- [x] `core_claim`
+- [x] `core_claim_plus`
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`

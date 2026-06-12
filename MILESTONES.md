@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -74,6 +74,12 @@
 - FoNE with single-token number replacement, Fourier number embeddings, hidden-state Fourier digit decoding, learned input projection, and a scratch Llama-style decoder reached 0.8954 exact-match accuracy on 5,000 held-out examples.
 - The digit-wise Transformer baseline reached 0.02 exact-match accuracy on the same split while using 3 tokens per number versus FoNE's 1 token per number, supporting the paper's central efficiency claim on a scaled nontrivial setting.
 
+### [2026-06-12 22:31] - core_claim_plus
+
+- Six-digit decimal-addition run completed with exit code 0 using the Llama-style FoNE backend.
+- FoNE reached 0.9942 exact-match accuracy and 0.99917 digit accuracy on 5,000 held-out examples after training on 6,400 examples, matching the paper's core 0.99 exact-match claim at reduced test-set scale.
+- The same implementation also has the scaled integer-addition diagnostic, so the core claim is reproduced on the paper's main task plus an additional arithmetic setting.
+
 ## Stop Justification
 
-- Not stopped.
+- Reproduction reached `core_claim_plus`; no further GPU job is needed for the packaged environment.

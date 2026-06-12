@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: core_claim
-notes: "Run paper-aligned six-digit decimal addition using the FoNE Llama-style backend that reached core_claim on the scaled diagnostic."
+action: done
+milestone: core_claim_plus
+notes: "FoNE reproduces the paper's core six-digit decimal-addition claim: 0.9942 exact match with 6,400 training examples and one token per number; scaled integer diagnostic also succeeds."
