@@ -28,10 +28,11 @@
 - Subtraction expansion run completed successfully. FoNE reached 0.9994 exact-match accuracy on 5,000 held-out examples using 6,400 training examples, 1 token per number, and 13.43M active parameters. The paper reports 1.0 exact match for FoNE on 200,000 held-out examples with the full 720,000-example training setting.
 - The multiplication expansion run with 6,400 training examples was cancelled before completion because it overfit: training loss fell while validation exact match stayed near zero and validation loss increased. No multiplication score is claimed from that partial run.
 - The 50,000-example multiplication retry completed successfully. FoNE reached 0.1778 exact-match accuracy and 0.80043 digit accuracy on 5,000 held-out examples using 1 token per number and 13.43M active parameters. This is a real improvement over the cancelled 6,400-example attempt but still does not reproduce the paper's 0.9856 multiplication result.
+- The 360,000-example multiplication run completed successfully. FoNE reached 0.8628 exact-match accuracy and 0.9743 digit accuracy on 5,000 held-out examples using 1 token per number and 13.43M active parameters. The paper reports 0.9856 exact match for FoNE on 100,000 held-out examples with 360,000 training examples; this reproduction is lower but supports the secondary cross-operation claim because it exceeds the paper's digitwise baseline while using one numeric token instead of eight.
 
 ## Remaining
 
-- A continuation job is prepared to retry multiplication with the paper's 360,000-example training split, using a larger batch and fewer epochs to fit the one-hour job limit. If it supports the reported cross-task claim, the milestone can move beyond `core_claim_plus`.
+- A continuation job is prepared to resume the paper-scale multiplication checkpoint for eight more epochs at a lower learning rate. If it closes more of the gap to the paper's FoNE score, the milestone can move beyond `secondary_claims`.
 - Higher milestones beyond that would require reproducing more paper tables, especially the large-data digit-wise/subword baselines, period ablations, and additional arithmetic operations. The core environment is already usable.
 
 ## Issues
@@ -49,6 +50,7 @@
 - The Llama-style backend resolved the earlier decimal-addition failures. The successful model uses fewer active parameters than the paper because this gym uses a small task tokenizer instead of a large Llama vocabulary embedding; this is recorded as a scored constraint and a documented deviation.
 - The first multiplication expansion attempt showed clear data-limited overfitting at 6,400 training examples, unlike decimal addition and subtraction. This is consistent with the paper using 360,000 multiplication examples, so the next job increases multiplication training coverage rather than changing the algorithm.
 - The 50,000-example multiplication run still overfit after validation accuracy reached about 0.17. The job lasted about 12 minutes, leaving enough scheduler margin for one 360,000-example retry with fewer total epochs.
+- The 360,000-example multiplication curve was still improving at the final epoch, with validation exact match rising from 0.772 at epoch 10 to 0.8642 at epoch 12. `method/fone.py` now supports `--resume-from` so the next job can continue this checkpoint rather than restart.
 
 ## Deviations from Paper
 
@@ -57,6 +59,7 @@
 - The completed subtraction expansion keeps the FoNE algorithm fixed but uses 6,400 training examples and 5,000 held-out tests rather than the paper's full 720k training and 200k test split. This scales data volume for budget while preserving task format, model procedure, one-token numeric embedding, Fourier digit loss, and exact-match evaluation.
 - The completed 50,000-example multiplication retry kept the same FoNE algorithm but used fewer training examples than the paper's 360k setting. Its low exact-match result is documented in `scores.json` but is not treated as a reproduced multiplication claim.
 - The next multiplication retry keeps the same FoNE algorithm and uses the paper's 360,000-example training size, with a reduced 5,000-example held-out test set for turnaround rather than the paper's 100,000-example test split.
+- The completed 360,000-example multiplication run uses the paper's training size but a reduced 5,000-example held-out test set for turnaround. The next continuation keeps the same split and resumes from the saved model weights.
 - The previous run used a wider 768-dimensional custom Transformer to approximate the reported parameter count. The next job instead follows the paper's model configuration table; the custom implementation may report fewer parameters because it does not include a large Llama tokenizer vocabulary embedding.
 - The Table 6-shaped custom model reported 14.17M parameters rather than the paper's 37.55M because this compact reproduction uses a task-specific tokenizer with seven symbols instead of a large Llama vocabulary embedding. The next run returns to the wider 37.8M custom model while preserving the paper's decoder-only attention pattern.
 - The `decimal_addition_small` diagnostic is a scaled procedural replacement with four input digits and two decimal places. This changes data scale only; it keeps the paper's number replacement, FoNE embedding addition, hidden-state Fourier digit decoding, and exact-match evaluation. It is not part of the current validated score because `reference.json` only contains the paper's core decimal-addition experiment.

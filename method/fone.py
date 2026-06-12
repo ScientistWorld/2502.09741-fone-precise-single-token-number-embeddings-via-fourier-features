@@ -49,6 +49,7 @@ class RunConfig:
     backbone: str = "custom"
     warmup_fraction: float = 0.05
     min_lr_ratio: float = 0.1
+    resume_from: str = ""
     output_dir: str = "checkpoints/fone_decimal_addition"
 
 
@@ -329,6 +330,9 @@ def main() -> None:
         cfg.num_key_value_heads,
         cfg.intermediate_size,
     ).to(device)
+    if cfg.resume_from:
+        checkpoint = torch.load(cfg.resume_from, map_location=device)
+        model.load_state_dict(checkpoint["model"])
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=0.01)
     train_loader = DataLoader(train_ds, cfg.batch_size, shuffle=True, collate_fn=lambda b: collate(b, tokenizer.pad_id))
     val_loader = DataLoader(val_ds, cfg.batch_size, shuffle=False, collate_fn=lambda b: collate(b, tokenizer.pad_id))

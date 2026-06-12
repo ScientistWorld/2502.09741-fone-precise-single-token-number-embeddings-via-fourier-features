@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -24,5 +24,10 @@
 - Scored FoNE at 0.1778 exact-match accuracy and 0.8004 digit accuracy on 5,000 held-out multiplication examples.
 - This improves on the failed 6,400-example attempt but remains far below the paper's 0.9856 result, so a 360,000-example paper-scale retry is prepared.
 
+### [2026-06-12 23:45] - secondary_claims
+- Completed a paper-scale 360,000-example multiplication run.
+- Scored FoNE at 0.8628 exact-match accuracy and 0.9743 digit accuracy on 5,000 held-out multiplication examples, improving over the paper's digitwise baseline while preserving one token per number.
+- Added checkpoint resume support to continue the still-improving multiplication run.
+
 ## Stop Justification
-- Not stopped; continuing from the validated `core_claim_plus` result toward the multiplication Table 1 setting.
+- Not stopped; continuing from the validated `secondary_claims` result to improve the multiplication Table 1 score.

@@ -1,24 +1,24 @@
 #!/bin/bash
-# Expansion run: train the Table 1 multiplication task at the paper's
-# 360k-example scale using the same single-token number embedding, Fourier
-# digit loss, and scratch Llama-style decoder backbone as the validated runs.
+# Expansion run: continue the Table 1 multiplication task from the 360k-example
+# checkpoint using the same single-token number embedding, Fourier digit loss,
+# and scratch Llama-style decoder backbone as the validated runs.
 
 set -e
 
 cd /home/user
 
-rm -rf checkpoints/fone_multiplication
+rm -rf checkpoints/fone_multiplication_continued
 
 python method/fone.py \
   --task multiplication \
   --train-size 360000 \
   --val-size 5000 \
   --test-size 5000 \
-  --epochs 12 \
+  --epochs 8 \
   --batch-size 2048 \
-  --lr 0.0015 \
+  --lr 0.0004 \
   --warmup-fraction 0.05 \
-  --min-lr-ratio 0.1 \
+  --min-lr-ratio 0.25 \
   --d-model 384 \
   --n-layers 6 \
   --n-heads 8 \
@@ -26,12 +26,13 @@ python method/fone.py \
   --intermediate-size 1536 \
   --add-linear \
   --backbone llama \
-  --output-dir checkpoints/fone_multiplication
+  --resume-from checkpoints/fone_multiplication/best.pt \
+  --output-dir checkpoints/fone_multiplication_continued
 
 bash scripts/evaluate.sh \
   --fone-dir checkpoints/fone_decimal_addition \
   --digitwise-dir checkpoints/not_present \
   --run fone=checkpoints/fone_subtraction \
-  --run fone=checkpoints/fone_multiplication
+  --run fone=checkpoints/fone_multiplication_continued
 
 python validate.py --compare
