@@ -16,6 +16,12 @@
 - The implemented FoNE pipeline trained end-to-end, wrote predictions, and was evaluated through `scripts/evaluate.sh`.
 - Exact-match accuracy was 0 for the deliberately tiny 2,048-example/12-epoch run, so this does not support the core claim yet.
 
+### [2026-06-12 18:04] - method_runs
+
+- Larger 6-digit decimal-addition run completed with exit code 0.
+- FoNE reached 0.327 digit accuracy but 0 exact-match accuracy on 5,000 test examples; digit-wise baseline reached 0.315 digit accuracy and 0 exact-match accuracy.
+- This remains `method_runs`; the run exposed a label-order mismatch with the paper's Fourier decoding order, which has been fixed for the next job.
+
 ## Stop Justification
 
 - Not stopped.

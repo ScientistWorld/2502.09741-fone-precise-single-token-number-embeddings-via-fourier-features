@@ -59,19 +59,33 @@ def format_number(value: int, decimal_places: int) -> str:
 
 
 def answer_to_digits(answer: str, answer_digits: int, decimal_places: int) -> list[int]:
-    compact = answer.replace(".", "").lstrip("-")
-    return [int(ch) for ch in compact.zfill(answer_digits)[-answer_digits:]]
+    """Return digits in the paper's Fourier decoding order.
+
+    Algorithm 3 decodes small periods first: fractional digits from least to
+    most significant, followed by integer digits from ones upward. For example,
+    1403.295 is represented as [5, 9, 2, 3, 0, 4, 1].
+    """
+    clean = answer.lstrip("-")
+    if decimal_places == 0:
+        chars = clean.zfill(answer_digits)[-answer_digits:]
+        return [int(ch) for ch in reversed(chars)]
+
+    whole, frac = clean.split(".")
+    integer_digits = answer_digits - decimal_places
+    whole = whole.zfill(integer_digits)[-integer_digits:]
+    frac = frac.ljust(decimal_places, "0")[:decimal_places]
+    ordered = list(reversed(frac)) + list(reversed(whole))
+    return [int(ch) for ch in ordered]
 
 
 def digits_to_answer(digits: Iterable[int], decimal_places: int) -> str:
-    chars = "".join(str(int(d)) for d in digits).lstrip("0") or "0"
+    chars = [str(int(d)) for d in digits]
     if decimal_places == 0:
-        return chars
-    raw = "".join(str(int(d)) for d in digits)
-    if len(raw) <= decimal_places:
-        raw = raw.zfill(decimal_places + 1)
-    whole = raw[:-decimal_places].lstrip("0") or "0"
-    frac = raw[-decimal_places:]
+        return "".join(reversed(chars)).lstrip("0") or "0"
+    frac_digits = chars[:decimal_places]
+    whole_digits = chars[decimal_places:]
+    whole = "".join(reversed(whole_digits)).lstrip("0") or "0"
+    frac = "".join(reversed(frac_digits))
     return f"{whole}.{frac}"
 
 

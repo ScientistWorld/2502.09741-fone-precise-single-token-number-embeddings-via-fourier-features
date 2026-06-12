@@ -11,17 +11,19 @@
 ## Results
 
 - Smoke job on 2,048 training examples and 1,000 test examples: FoNE exact-match accuracy 0.0; digit-wise exact-match accuracy 0.0. This establishes execution only, not the core claim.
+- Larger 6-digit decimal-addition job on 6,400 training examples and 5,000 test examples completed successfully but did not establish the core claim: FoNE exact-match accuracy 0.0, digit accuracy 0.327; digit-wise baseline exact-match accuracy 0.0, digit accuracy 0.315.
 
 ## Remaining
 
-- Scale training data/epochs/model size toward the core 6-digit decimal addition claim.
+- Retry the 6-digit decimal addition setting after aligning output digit order with the paper's Fourier decoding order and selecting checkpoints by exact-match with digit-accuracy tie-breaking.
 - Add more tasks, especially integer addition/subtraction/multiplication, if budget remains.
 
 ## Issues
 
 - The first run was too small to produce exact matches. Added digit-level diagnostics and prepared a larger run.
+- The second run learned partial digit structure but no full answers. Inspection showed the reproduction was training answer digits in normal reading order, while FoNE's Fourier decoding in the paper enumerates fractional low-order digits first and integer digits from ones upward. This is now fixed in `data/arithmetic.py`.
 
 ## Deviations from Paper
 
 - The first job used a smaller Transformer and fewer training/test examples than the paper's 37.55M-parameter, 720k/80k/200k split. This was a smoke test to verify the actual algorithm before scaling.
-- The next job keeps the paper's 6,400-example data-efficiency setting for FoNE but still uses a reduced 5,000-example test set for turnaround.
+- The active job keeps the paper's 6,400-example data-efficiency setting for FoNE but still uses a reduced 5,000-example test set for turnaround.

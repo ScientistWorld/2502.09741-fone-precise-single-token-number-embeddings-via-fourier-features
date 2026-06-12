@@ -217,7 +217,7 @@ def main() -> None:
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=0.01)
     train_loader = DataLoader(train_ds, cfg.batch_size, shuffle=True, collate_fn=lambda b: collate(b, tokenizer.pad_id))
     val_loader = DataLoader(val_ds, cfg.batch_size, shuffle=False, collate_fn=lambda b: collate(b, tokenizer.pad_id))
-    best_acc = -1.0
+    best_metric = (-1.0, -1.0)
     out_dir = Path(cfg.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -239,8 +239,9 @@ def main() -> None:
         val_loss, val_acc, val_digit_acc, _ = evaluate_model(model, val_loader, tokenizer, device, spec.decimal_places)
         history.append({"epoch": epoch, "train_loss": train_loss / seen, "val_loss": val_loss, "val_exact_match": val_acc, "val_digit_accuracy": val_digit_acc})
         print(json.dumps(history[-1]), flush=True)
-        if val_acc >= best_acc:
-            best_acc = val_acc
+        metric = (val_acc, val_digit_acc)
+        if metric >= best_metric:
+            best_metric = metric
             torch.save({"model": model.state_dict(), "config": asdict(cfg), "tokenizer": tokenizer.stoi}, out_dir / "best.pt")
 
     checkpoint = torch.load(out_dir / "best.pt", map_location=device)

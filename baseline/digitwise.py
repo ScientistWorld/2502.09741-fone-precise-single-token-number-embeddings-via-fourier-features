@@ -142,7 +142,7 @@ def main() -> None:
     out_dir = Path(cfg.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     history = []
-    best_acc = -1.0
+    best_metric = (-1.0, -1.0)
     for epoch in range(1, cfg.epochs + 1):
         model.train()
         total_loss = 0.0
@@ -160,8 +160,9 @@ def main() -> None:
         val_loss, val_acc, val_digit_acc, _ = evaluate(model, val_loader, tokenizer, device, spec.decimal_places)
         history.append({"epoch": epoch, "train_loss": total_loss / seen, "val_loss": val_loss, "val_exact_match": val_acc, "val_digit_accuracy": val_digit_acc})
         print(json.dumps(history[-1]), flush=True)
-        if val_acc >= best_acc:
-            best_acc = val_acc
+        metric = (val_acc, val_digit_acc)
+        if metric >= best_metric:
+            best_metric = metric
             torch.save({"model": model.state_dict(), "config": asdict(cfg), "tokenizer": tokenizer.stoi}, out_dir / "best.pt")
     checkpoint = torch.load(out_dir / "best.pt", map_location=device)
     model.load_state_dict(checkpoint["model"])

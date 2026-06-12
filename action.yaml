@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run larger 6-digit decimal addition reproduction: 6400 training examples, larger FoNE model for 100 epochs, same-data digit-wise baseline for comparison, with digit-accuracy diagnostics."
+notes: "Retry 6-digit decimal addition with FoNE after fixing paper-order digit labels; run 260 epochs at lr=0.001 and evaluate the resulting checkpoint."
