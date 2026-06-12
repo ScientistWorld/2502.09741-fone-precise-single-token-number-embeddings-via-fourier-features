@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -14,5 +14,10 @@
 - Confirmed the FoNE implementation contains the paper's actual computational steps and the evaluator remains method-independent.
 - Confirmed no completed subtraction or multiplication run artifacts are present yet, so `core_claim_plus` is not restored before another job finishes.
 
+### [2026-06-12 23:00] - core_claim_plus
+- Reviewed the cancelled expansion job logs and artifacts.
+- Restored `core_claim_plus` after the completed subtraction run reached 0.9994 exact-match accuracy on 5,000 held-out examples with one numeric token and 6,400 training examples.
+- The multiplication segment was cancelled before completion because the 6,400-example run overfit badly; a larger-data retry is prepared.
+
 ## Stop Justification
-- Not stopped; continuing from the validated `core_claim` result toward additional arithmetic tasks.
+- Not stopped; continuing from the validated `core_claim_plus` result toward the multiplication Table 1 setting.
