@@ -1,20 +1,30 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
-#
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
+# First compute-node smoke experiment for FoNE vs digit-wise decimal addition.
 
 set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+python baseline/digitwise.py \
+  --task decimal_addition \
+  --train-size 2048 \
+  --val-size 512 \
+  --test-size 1000 \
+  --epochs 12 \
+  --batch-size 256 \
+  --d-model 96 \
+  --n-layers 2 \
+  --output-dir checkpoints/digitwise_decimal_addition
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+python method/fone.py \
+  --task decimal_addition \
+  --train-size 2048 \
+  --val-size 512 \
+  --test-size 1000 \
+  --epochs 12 \
+  --batch-size 256 \
+  --d-model 96 \
+  --n-layers 2 \
+  --output-dir checkpoints/fone_decimal_addition
+
+bash scripts/evaluate.sh

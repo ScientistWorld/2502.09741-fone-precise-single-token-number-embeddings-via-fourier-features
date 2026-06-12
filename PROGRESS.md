@@ -2,36 +2,25 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis completed for the main FoNE algorithm and experiment settings.
+- Implemented procedural arithmetic data generation for decimal addition and related tasks.
+- Implemented the FoNE computation: single `[NUM]` token replacement, Fourier number embedding added to token embeddings, and Fourier digit loss/decoding.
+- Implemented a digit-wise Transformer baseline and a method-agnostic evaluator.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No completed compute-node results yet. The first submitted job is a small decimal-addition smoke experiment comparing FoNE and digit-wise tokenization.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the smoke experiment on a compute node and inspect `scoring/scores.json`.
+- If the method runs, scale training data/epochs toward the core 6-digit decimal addition claim.
+- Add more tasks, especially integer addition/subtraction/multiplication, if budget remains.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The login node does not have PyTorch installed; execution testing is deferred to the container job.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- The first job uses a smaller Transformer and fewer training/test examples than the paper's 37.55M-parameter, 720k/80k/200k split. This is a smoke test to verify the actual algorithm before scaling.

@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a language model represent and manipulate multi-digit numbers accurately and efficiently in next-token style numerical tasks, without requiring many tokens per number or excessive training data?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Reliable number handling is a prerequisite for arithmetic, quantitative reasoning, table understanding, and scientific or financial language tasks. Tokenizing numbers into many pieces makes these tasks harder and less efficient.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system should produce exact numeric answers on held-out arithmetic expressions, learn from relatively small training sets, and keep the number of tokens per numeric value low.
