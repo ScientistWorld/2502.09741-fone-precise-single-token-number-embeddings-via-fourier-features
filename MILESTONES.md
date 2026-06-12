@@ -63,6 +63,11 @@
 - Continuation audit after milestone reset confirmed the implementation is the actual FoNE computation, not a surrogate, but current scores do not support the core claim.
 - Fixed split de-duplication, preserved float64 numeric values for Fourier angle computation, and enabled the paper's optional learned FoNE input projection for the next run.
 
+### [2026-06-12 21:49] - none
+
+- Continuation retry completed with exit code 0 but reached 0.0 exact-match accuracy and 0.438 digit accuracy on the 6-digit decimal-addition target.
+- Added a scratch-initialized Llama-style decoder backend for FoNE and prepared a scaled integer-addition comparison against the digit-wise baseline.
+
 ## Stop Justification
 
 - Not stopped.

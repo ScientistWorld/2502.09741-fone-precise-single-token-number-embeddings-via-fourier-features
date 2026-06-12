@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Run the core 6-digit decimal-addition FoNE reproduction after audit fixes: disjoint splits, float64 Fourier inputs, causal decoder attention, and learned FoNE input projection."
+notes: "Run scaled integer-addition comparison: digit-wise baseline versus FoNE with scratch Llama-style decoder, single-token numbers, learned FoNE input map, and Fourier digit loss."

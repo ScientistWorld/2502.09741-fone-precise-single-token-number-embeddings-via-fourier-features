@@ -19,11 +19,12 @@
 - RMSNorm 37.8M-parameter FoNE core run completed successfully with the paper's 6,400-example decimal-addition setting and 5,000 held-out tests. It reached 0.0002 exact-match accuracy and 0.429 digit accuracy, so it still does not establish the core claim.
 - FoNE input-period correction run completed successfully. It improved the core test result slightly to 0.0004 exact-match accuracy and 0.462 digit accuracy, but remains far below the paper's 0.99 exact-match claim.
 - Appendix G Table 6-shaped FoNE run completed successfully but regressed to 0.0 exact-match accuracy and 0.202 digit accuracy. The custom implementation reports 14.17M parameters at that shape because it does not include the large Llama vocabulary embedding used by the paper.
+- Continuation-run FoNE retry with split de-duplication, float64 Fourier angle computation, learned FoNE input map, and causal custom attention completed successfully. It reached 0.0 exact-match accuracy and 0.438 digit accuracy on the 6-digit decimal-addition target, so the core claim is still not reproduced.
 
 ## Remaining
 
-- Retry the paper's 6-digit decimal-addition target with decoder-only causal attention. The prior custom Transformer blocks were bidirectional, unlike the Llama-style decoder backbone used in the paper.
-- The next retry also uses disjoint train/validation/test pairs, float64 number scatter before Fourier trigonometry, and the paper's optional learned linear map after FoNE input embeddings.
+- Test a closer Llama-style decoder backbone on a scaled integer-addition diagnostic with both FoNE and digit-wise baseline artifacts.
+- If this diagnostic shows exact arithmetic learning with the single-token FoNE path and nontrivial baseline gap, return to the paper's 6-digit decimal-addition target with the same backbone.
 - Add more tasks, especially integer addition/subtraction/multiplication, if budget remains.
 
 ## Issues
@@ -37,6 +38,7 @@
 - The input-period correction improved digit accuracy but still did not reproduce exact arithmetic. Re-reading Appendix G showed that matching the reported parameter count by widening hidden size to 768 changed the paper's listed architecture, so the next job tested the Table 6 shape and reported arithmetic hyperparameters.
 - The Table 6-shaped custom model had far fewer active parameters than the paper-reported count and failed to learn useful digit structure. Another backbone mismatch was identified: the implementation used full bidirectional self-attention, while the paper uses a decoder-only Llama backbone. Both FoNE and digit-wise baseline blocks now use a causal attention mask.
 - The continuation audit found two fixable implementation-quality gaps: splits were not globally de-duplicated and numeric values were cast to float32 before Fourier embedding. Both are now fixed. The next run also enables the learnable linear FoNE input map used by the released code by default.
+- The continuation retry still failed exact arithmetic. The remaining likely mismatch is the backbone: the paper trains a Llama-style decoder with RoPE/grouped-query attention/RMSNorm, while the compact implementation had used a hand-written causal Transformer with learned absolute positions. `method/fone.py` now supports a scratch-initialized local `LlamaModel` backend without downloading pretrained weights.
 
 ## Deviations from Paper
 
@@ -45,3 +47,4 @@
 - The previous run used a wider 768-dimensional custom Transformer to approximate the reported parameter count. The next job instead follows the paper's model configuration table; the custom implementation may report fewer parameters because it does not include a large Llama tokenizer vocabulary embedding.
 - The Table 6-shaped custom model reported 14.17M parameters rather than the paper's 37.55M because this compact reproduction uses a task-specific tokenizer with seven symbols instead of a large Llama vocabulary embedding. The next run returns to the wider 37.8M custom model while preserving the paper's decoder-only attention pattern.
 - The `decimal_addition_small` diagnostic is a scaled procedural replacement with four input digits and two decimal places. This changes data scale only; it keeps the paper's number replacement, FoNE embedding addition, hidden-state Fourier digit decoding, and exact-match evaluation. It is not part of the current validated score because `reference.json` only contains the paper's core decimal-addition experiment.
+- The next `integer_addition_small` diagnostic uses three-digit integer addition with 1,000 training examples and 5,000 held-out examples. This changes data scale only; it keeps single-token number replacement, FoNE embedding addition, hidden-state Fourier digit decoding, exact-match scoring, and resource-constraint reporting.

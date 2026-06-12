@@ -20,6 +20,7 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
+from transformers import LlamaConfig, LlamaModel
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from data.arithmetic import TASKS, answer_to_digits, digits_to_answer, split_examples
@@ -41,8 +42,11 @@ class RunConfig:
     d_model: int = 128
     n_layers: int = 2
     n_heads: int = 4
+    num_key_value_heads: int = 0
+    intermediate_size: int = 0
     dropout: float = 0.0
     add_linear: bool = False
+    backbone: str = "custom"
     warmup_fraction: float = 0.05
     min_lr_ratio: float = 0.1
     output_dir: str = "checkpoints/fone_decimal_addition"
@@ -169,22 +173,57 @@ class FoNETransformer(nn.Module):
         decimal_places: int,
         dropout: float,
         add_linear: bool,
+        backbone: str,
+        pad_id: int,
+        num_key_value_heads: int,
+        intermediate_size: int,
     ):
         super().__init__()
         self.input_digits = input_digits
         self.answer_digits = answer_digits
         self.decimal_places = decimal_places
         self.d_model = d_model
-        self.token_emb = nn.Embedding(vocab_size, d_model)
-        self.pos_emb = nn.Embedding(max_len, d_model)
+        self.backbone = backbone
+        self.pad_id = pad_id
         self.fone_linear = nn.Linear(d_model, d_model) if add_linear else None
-        self.blocks = nn.ModuleList([TransformerBlock(d_model, n_heads, dropout) for _ in range(n_layers)])
         self.norm = RMSNorm(d_model)
+        if backbone == "custom":
+            self.token_emb = nn.Embedding(vocab_size, d_model)
+            self.pos_emb = nn.Embedding(max_len, d_model)
+            self.blocks = nn.ModuleList([TransformerBlock(d_model, n_heads, dropout) for _ in range(n_layers)])
+            self.llama = None
+        elif backbone == "llama":
+            kv_heads = num_key_value_heads if num_key_value_heads > 0 else max(1, n_heads // 2)
+            if n_heads % kv_heads != 0:
+                raise ValueError("--num-key-value-heads must divide --n-heads")
+            config = LlamaConfig(
+                vocab_size=vocab_size,
+                hidden_size=d_model,
+                intermediate_size=intermediate_size if intermediate_size > 0 else 4 * d_model,
+                num_hidden_layers=n_layers,
+                num_attention_heads=n_heads,
+                num_key_value_heads=kv_heads,
+                max_position_embeddings=max(32, max_len),
+                rms_norm_eps=1e-6,
+                attention_dropout=dropout,
+                pad_token_id=pad_id,
+                bos_token_id=pad_id,
+                eos_token_id=pad_id,
+                use_cache=False,
+            )
+            self.llama = LlamaModel(config)
+            self.token_emb = self.llama.embed_tokens
+            self.pos_emb = None
+            self.blocks = None
+        else:
+            raise ValueError(f"unknown backbone: {backbone}")
 
     def forward(self, ids: torch.Tensor, numbers: torch.Tensor, num_id: int, pad_id: int) -> torch.Tensor:
         bsz, seq_len = ids.shape
-        pos = torch.arange(seq_len, device=ids.device)[None, :]
-        x = self.token_emb(ids) + self.pos_emb(pos)
+        x = self.token_emb(ids)
+        if self.backbone == "custom":
+            pos = torch.arange(seq_len, device=ids.device)[None, :]
+            x = x + self.pos_emb(pos)
         num_positions = ids.eq(num_id)
         for row in range(bsz):
             positions = torch.nonzero(num_positions[row], as_tuple=False).flatten()
@@ -196,9 +235,13 @@ class FoNETransformer(nn.Module):
                     fone = fone.to(dtype=x.dtype)
                 x[row, positions] = x[row, positions] + fone
         mask = ids.eq(pad_id)
-        h = x
-        for block in self.blocks:
-            h = block(h, mask)
+        if self.backbone == "llama":
+            h = self.llama(inputs_embeds=x, attention_mask=(~mask).long(), use_cache=False).last_hidden_state
+        else:
+            h = x
+            assert self.blocks is not None
+            for block in self.blocks:
+                h = block(h, mask)
         lengths = (~mask).sum(dim=1) - 1
         last = self.norm(h[torch.arange(bsz, device=ids.device), lengths])
         return last[:, : 2 * self.answer_digits].view(bsz, self.answer_digits, 2)
@@ -281,6 +324,10 @@ def main() -> None:
         spec.decimal_places,
         cfg.dropout,
         cfg.add_linear,
+        cfg.backbone,
+        tokenizer.pad_id,
+        cfg.num_key_value_heads,
+        cfg.intermediate_size,
     ).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=0.01)
     train_loader = DataLoader(train_ds, cfg.batch_size, shuffle=True, collate_fn=lambda b: collate(b, tokenizer.pad_id))

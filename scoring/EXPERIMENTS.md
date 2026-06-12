@@ -7,3 +7,7 @@ Tests whether a compact trained system can solve held-out six-digit decimal addi
 ## decimal_addition_small_scaled
 
 Tests the same exact-answer decimal addition objective on shorter operands, while preserving held-out evaluation and the same resource constraints. This scaled setting is included to verify whether the benchmark can distinguish compact numeric representations from digit-expanded representations before spending more compute on the full six-digit target.
+
+## integer_addition_small_scaled
+
+Tests exact held-out integer addition with shorter operands while preserving the core accuracy and resource-efficiency constraints: exact answers, limited training data, parameter count, and numeric token count. This diagnostic is intended to determine whether the benchmark can show exact arithmetic learning before returning to the full decimal-addition target.

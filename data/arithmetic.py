@@ -16,6 +16,7 @@ TaskName = Literal[
     "decimal_addition",
     "decimal_addition_small",
     "integer_addition",
+    "integer_addition_small",
     "subtraction",
     "multiplication",
 ]
@@ -55,11 +56,12 @@ TASKS: dict[str, TaskSpec] = {
         decimal_places=2,
     ),
     "integer_addition": TaskSpec("integer_addition", operand_digits=6, answer_digits=7, decimal_places=0),
+    "integer_addition_small": TaskSpec("integer_addition_small", operand_digits=3, answer_digits=4, decimal_places=0),
     "subtraction": TaskSpec("subtraction", operand_digits=5, answer_digits=5, decimal_places=0),
     "multiplication": TaskSpec("multiplication", operand_digits=3, answer_digits=6, decimal_places=0),
 }
 
-ADDITION_TASKS = {"decimal_addition", "decimal_addition_small", "integer_addition"}
+ADDITION_TASKS = {"decimal_addition", "decimal_addition_small", "integer_addition", "integer_addition_small"}
 COMMUTATIVE_TASKS = ADDITION_TASKS | {"multiplication"}
 
 

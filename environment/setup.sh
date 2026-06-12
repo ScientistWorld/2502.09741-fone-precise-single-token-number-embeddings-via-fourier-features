@@ -3,4 +3,4 @@
 
 set -e
 
-uv pip install --system torch numpy
+uv pip install --system torch numpy transformers

@@ -11,6 +11,7 @@ EXPERIMENT_BY_TASK = {
     "decimal_addition": "decimal_addition_core",
     "decimal_addition_small": "decimal_addition_small_scaled",
     "integer_addition": "integer_addition_core",
+    "integer_addition_small": "integer_addition_small_scaled",
     "subtraction": "subtraction_core",
     "multiplication": "multiplication_core",
 }
