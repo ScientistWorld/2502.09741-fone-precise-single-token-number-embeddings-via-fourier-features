@@ -28,6 +28,12 @@
 - The corrected label order improved FoNE to 0.368 digit accuracy, but exact-match accuracy remained 0.0 on 5,000 test examples.
 - This remains `method_runs`; re-reading the paper identified that FoNE should decode directly from hidden-state coordinate pairs rather than through a learned output projection, and that implementation mismatch has been fixed for the next job.
 
+### [2026-06-12 18:52] - method_runs
+
+- FoNE retry with direct hidden-state Fourier decoding completed with exit code 0.
+- The corrected decoder improved FoNE to 0.452 digit accuracy on 5,000 six-digit decimal-addition test examples, but exact-match accuracy remained 0.0.
+- This remains `method_runs`; the next job uses the same method on a shorter nontrivial decimal-addition setting with a digit-wise baseline to test the core representation claim at feasible scale.
+
 ## Stop Justification
 
 - Not stopped.

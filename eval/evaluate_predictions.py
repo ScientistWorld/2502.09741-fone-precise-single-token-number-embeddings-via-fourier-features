@@ -7,6 +7,15 @@ import json
 from pathlib import Path
 
 
+EXPERIMENT_BY_TASK = {
+    "decimal_addition": "decimal_addition_core",
+    "decimal_addition_small": "decimal_addition_small_scaled",
+    "integer_addition": "integer_addition_core",
+    "subtraction": "subtraction_core",
+    "multiplication": "multiplication_core",
+}
+
+
 def read_json(path: Path) -> dict:
     return json.loads(path.read_text())
 
@@ -32,6 +41,26 @@ def load_run(run_dir: Path) -> dict:
     return metrics
 
 
+def scored_metrics(metrics: dict) -> dict:
+    return {
+        "exact_match_accuracy": metrics["exact_match_accuracy"],
+        "tokens_per_number": metrics["tokens_per_number"],
+        "param_count_M": metrics["param_count_M"],
+        "train_size": metrics["train_size"],
+        "test_size": metrics["test_size"],
+    }
+
+
+def add_run(scores: dict, method_name: str, run_dir: str) -> None:
+    path = Path(run_dir)
+    if not path.exists():
+        return
+    metrics = load_run(path)
+    experiment = EXPERIMENT_BY_TASK.get(metrics["task"], metrics["task"])
+    scores["experiments"].setdefault(experiment, {"results": {}})
+    scores["experiments"][experiment]["results"][method_name] = scored_metrics(metrics)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fone-dir", default="checkpoints/fone_decimal_addition")
@@ -39,27 +68,9 @@ def main() -> None:
     parser.add_argument("--out", default="scoring/scores.json")
     args = parser.parse_args()
 
-    results = {}
-    if Path(args.fone_dir).exists():
-        m = load_run(Path(args.fone_dir))
-        results["fone"] = {
-            "exact_match_accuracy": m["exact_match_accuracy"],
-            "tokens_per_number": m["tokens_per_number"],
-            "param_count_M": m["param_count_M"],
-            "train_size": m["train_size"],
-            "test_size": m["test_size"],
-        }
-    if Path(args.digitwise_dir).exists():
-        m = load_run(Path(args.digitwise_dir))
-        results["digitwise"] = {
-            "exact_match_accuracy": m["exact_match_accuracy"],
-            "tokens_per_number": m["tokens_per_number"],
-            "param_count_M": m["param_count_M"],
-            "train_size": m["train_size"],
-            "test_size": m["test_size"],
-        }
-
-    scores = {"experiments": {"decimal_addition_core": {"results": results}}}
+    scores = {"experiments": {}}
+    add_run(scores, "fone", args.fone_dir)
+    add_run(scores, "digitwise", args.digitwise_dir)
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(scores, indent=2))

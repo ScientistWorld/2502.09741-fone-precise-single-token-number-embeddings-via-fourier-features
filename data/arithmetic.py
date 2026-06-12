@@ -9,10 +9,16 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from typing import Iterable, Iterator, Literal
+from typing import Iterable, Literal
 
 
-TaskName = Literal["decimal_addition", "integer_addition", "subtraction", "multiplication"]
+TaskName = Literal[
+    "decimal_addition",
+    "decimal_addition_small",
+    "integer_addition",
+    "subtraction",
+    "multiplication",
+]
 
 
 @dataclass(frozen=True)
@@ -42,10 +48,19 @@ class TaskSpec:
 
 TASKS: dict[str, TaskSpec] = {
     "decimal_addition": TaskSpec("decimal_addition", operand_digits=6, answer_digits=7, decimal_places=3),
+    "decimal_addition_small": TaskSpec(
+        "decimal_addition_small",
+        operand_digits=4,
+        answer_digits=5,
+        decimal_places=2,
+    ),
     "integer_addition": TaskSpec("integer_addition", operand_digits=6, answer_digits=7, decimal_places=0),
     "subtraction": TaskSpec("subtraction", operand_digits=5, answer_digits=5, decimal_places=0),
     "multiplication": TaskSpec("multiplication", operand_digits=3, answer_digits=6, decimal_places=0),
 }
+
+ADDITION_TASKS = {"decimal_addition", "decimal_addition_small", "integer_addition"}
+COMMUTATIVE_TASKS = ADDITION_TASKS | {"multiplication"}
 
 
 def format_number(value: int, decimal_places: int) -> str:
@@ -110,7 +125,7 @@ def generate_examples(
     while len(examples) < count:
         a = rng.randrange(spec.max_operand + 1)
         b = rng.randrange(spec.max_operand + 1)
-        if spec.name in {"decimal_addition", "integer_addition", "multiplication"} and a > b:
+        if spec.name in COMMUTATIVE_TASKS and a > b:
             a, b = b, a
         if spec.name == "subtraction" and a < b:
             a, b = b, a
@@ -119,7 +134,7 @@ def generate_examples(
             continue
         seen.add(key)
 
-        if spec.name in {"decimal_addition", "integer_addition"}:
+        if spec.name in ADDITION_TASKS:
             result = a + b
             op = "+"
         elif spec.name == "subtraction":
