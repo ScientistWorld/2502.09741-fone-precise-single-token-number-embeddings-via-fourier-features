@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry core decimal addition with the Appendix G Table 6 model shape: d_model 384, 6 layers, 8 heads, LR 0.005, batch 512, 100 epochs."
+notes: "Retry core decimal addition with decoder-only causal attention, using the best-performing wider FoNE configuration from the previous core run."

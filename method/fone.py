@@ -139,7 +139,16 @@ class TransformerBlock(nn.Module):
 
     def forward(self, x: torch.Tensor, key_padding_mask: torch.Tensor) -> torch.Tensor:
         attn_in = self.attn_norm(x)
-        attn_out, _ = self.attn(attn_in, attn_in, attn_in, key_padding_mask=key_padding_mask, need_weights=False)
+        seq_len = x.shape[1]
+        causal_mask = torch.triu(torch.ones(seq_len, seq_len, device=x.device, dtype=torch.bool), diagonal=1)
+        attn_out, _ = self.attn(
+            attn_in,
+            attn_in,
+            attn_in,
+            attn_mask=causal_mask,
+            key_padding_mask=key_padding_mask,
+            need_weights=False,
+        )
         x = x + self.dropout(attn_out)
         ffn_in = self.ffn_norm(x)
         ffn_out = self.down(torch.nn.functional.silu(self.gate(ffn_in)) * self.up(ffn_in))

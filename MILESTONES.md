@@ -52,6 +52,12 @@
 - The run improved the core test result to 0.0004 exact-match accuracy and 0.462 digit accuracy on 5,000 held-out examples.
 - This remains `method_runs`; the next job switches from a widened 768-dimensional proxy to the Appendix G Table 6 model shape and reported arithmetic hyperparameters.
 
+### [2026-06-12 19:47] - method_runs
+
+- Appendix G Table 6-shaped FoNE run completed with exit code 0.
+- The run regressed to 0.0 exact-match accuracy and 0.202 digit accuracy on 5,000 held-out examples.
+- This remains `method_runs`; the next job fixes the remaining backbone mismatch by using decoder-only causal attention and returns to the best-performing wider custom configuration.
+
 ## Stop Justification
 
 - Not stopped.

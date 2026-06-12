@@ -17,10 +17,11 @@
 - Scaled decimal-addition job completed successfully. FoNE and digit-wise baseline both reached 0.003 exact-match accuracy; FoNE had 0.487 digit accuracy and the baseline had 0.477 digit accuracy. This does not establish the core claim.
 - RMSNorm 37.8M-parameter FoNE core run completed successfully with the paper's 6,400-example decimal-addition setting and 5,000 held-out tests. It reached 0.0002 exact-match accuracy and 0.429 digit accuracy, so it still does not establish the core claim.
 - FoNE input-period correction run completed successfully. It improved the core test result slightly to 0.0004 exact-match accuracy and 0.462 digit accuracy, but remains far below the paper's 0.99 exact-match claim.
+- Appendix G Table 6-shaped FoNE run completed successfully but regressed to 0.0 exact-match accuracy and 0.202 digit accuracy. The custom implementation reports 14.17M parameters at that shape because it does not include the large Llama vocabulary embedding used by the paper.
 
 ## Remaining
 
-- Retry the paper's 6-digit decimal-addition target using the Appendix G Table 6 model shape: hidden size 384, intermediate size 1536, 6 layers, and 8 attention heads.
+- Retry the paper's 6-digit decimal-addition target with decoder-only causal attention. The prior custom Transformer blocks were bidirectional, unlike the Llama-style decoder backbone used in the paper.
 - Add more tasks, especially integer addition/subtraction/multiplication, if budget remains.
 
 ## Issues
@@ -31,11 +32,13 @@
 - The fourth run improved digit learning but still did not form full answers on the six-digit decimal task at the reduced 18.9M-parameter scale. The next job reduces operand length while preserving the algorithm, output contract, held-out evaluation, and token/resource constraints.
 - The scaled run showed both models learning approximate numeric structure but not exact carry-sensitive arithmetic. The previous PyTorch encoder used LayerNorm, whereas the paper's Llama-style setup uses RMSNorm; LayerNorm can alter the coordinate-pair geometry used by FoNE. Both method and baseline blocks now use RMSNorm pre-norm attention/MLP blocks for the next run.
 - The 37.8M RMSNorm run remained far below the paper's exact-match result and showed instability late in training. Inspection found another method-level mismatch: input number FoNE vectors were using the answer digit span, adding an extra high-period dimension for decimal-addition operands. The implementation now embeds input numbers over the operand digit span and uses a lower learning rate with warmup/cosine decay.
-- The input-period correction improved digit accuracy but still did not reproduce exact arithmetic. Re-reading Appendix G showed that matching the reported parameter count by widening hidden size to 768 changed the paper's listed architecture. The next job uses the Table 6 shape and the paper's reported arithmetic hyperparameters: learning rate 0.005, batch size 512, and 100 epochs.
+- The input-period correction improved digit accuracy but still did not reproduce exact arithmetic. Re-reading Appendix G showed that matching the reported parameter count by widening hidden size to 768 changed the paper's listed architecture, so the next job tested the Table 6 shape and reported arithmetic hyperparameters.
+- The Table 6-shaped custom model had far fewer active parameters than the paper-reported count and failed to learn useful digit structure. Another backbone mismatch was identified: the implementation used full bidirectional self-attention, while the paper uses a decoder-only Llama backbone. Both FoNE and digit-wise baseline blocks now use a causal attention mask.
 
 ## Deviations from Paper
 
 - The first job used a smaller Transformer and fewer training/test examples than the paper's 37.55M-parameter, 720k/80k/200k split. This was a smoke test to verify the actual algorithm before scaling.
 - The latest six-digit FoNE jobs kept the paper's 6,400-example data-efficiency setting for FoNE but used a reduced 5,000-example test set for turnaround. The RMSNorm run used a 37.8M-parameter Transformer, close to the paper's reported 37.55M setting.
 - The previous run used a wider 768-dimensional custom Transformer to approximate the reported parameter count. The next job instead follows the paper's model configuration table; the custom implementation may report fewer parameters because it does not include a large Llama tokenizer vocabulary embedding.
+- The Table 6-shaped custom model reported 14.17M parameters rather than the paper's 37.55M because this compact reproduction uses a task-specific tokenizer with seven symbols instead of a large Llama vocabulary embedding. The next run returns to the wider 37.8M custom model while preserving the paper's decoder-only attention pattern.
 - The `decimal_addition_small` diagnostic is a scaled procedural replacement with four input digits and two decimal places. This changes data scale only; it keeps the paper's number replacement, FoNE embedding addition, hidden-state Fourier digit decoding, and exact-match evaluation. It is not part of the current validated score because `reference.json` only contains the paper's core decimal-addition experiment.
