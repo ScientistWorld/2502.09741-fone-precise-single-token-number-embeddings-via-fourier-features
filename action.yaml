@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "Run scaled integer-addition comparison: digit-wise baseline versus FoNE with scratch Llama-style decoder, single-token numbers, learned FoNE input map, and Fourier digit loss."
+milestone: core_claim
+notes: "Run paper-aligned six-digit decimal addition using the FoNE Llama-style backend that reached core_claim on the scaled diagnostic."

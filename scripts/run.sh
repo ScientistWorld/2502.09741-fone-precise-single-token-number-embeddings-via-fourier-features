@@ -1,29 +1,16 @@
 #!/bin/bash
-# Scaled exact-arithmetic comparison with FoNE's single-token number embedding,
-# Fourier digit loss, and a Llama-style decoder backbone.
+# Paper-aligned six-digit decimal-addition run with FoNE's single-token number
+# embedding, Fourier digit loss, and a scratch Llama-style decoder backbone.
 
 set -e
 
 cd /home/user
 
-rm -rf checkpoints/digitwise_integer_addition_small checkpoints/fone_integer_addition_small
-
-python baseline/digitwise.py \
-  --task integer_addition_small \
-  --train-size 1000 \
-  --val-size 1000 \
-  --test-size 5000 \
-  --epochs 250 \
-  --batch-size 512 \
-  --lr 0.0015 \
-  --d-model 384 \
-  --n-layers 6 \
-  --n-heads 8 \
-  --output-dir checkpoints/digitwise_integer_addition_small
+rm -rf checkpoints/fone_decimal_addition
 
 python method/fone.py \
-  --task integer_addition_small \
-  --train-size 1000 \
+  --task decimal_addition \
+  --train-size 6400 \
   --val-size 1000 \
   --test-size 5000 \
   --epochs 500 \
@@ -38,8 +25,8 @@ python method/fone.py \
   --intermediate-size 1536 \
   --add-linear \
   --backbone llama \
-  --output-dir checkpoints/fone_integer_addition_small
+  --output-dir checkpoints/fone_decimal_addition
 
 bash scripts/evaluate.sh \
-  --fone-dir checkpoints/fone_integer_addition_small \
-  --digitwise-dir checkpoints/digitwise_integer_addition_small
+  --fone-dir checkpoints/fone_decimal_addition \
+  --digitwise-dir checkpoints/not_present

@@ -1,19 +1,12 @@
 {
   "experiments": {
-    "integer_addition_small_scaled": {
+    "decimal_addition_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.8954,
+          "exact_match_accuracy": 0.0,
           "tokens_per_number": 1.0,
-          "param_count_M": 13.426944,
-          "train_size": 1000,
-          "test_size": 5000
-        },
-        "digitwise": {
-          "exact_match_accuracy": 0.02,
-          "tokens_per_number": 3.0,
-          "param_count_M": 14.1946,
-          "train_size": 1000,
+          "param_count_M": 38.366976,
+          "train_size": 6400,
           "test_size": 5000
         }
       }

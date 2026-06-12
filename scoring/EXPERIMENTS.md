@@ -11,3 +11,5 @@ Tests the same exact-answer decimal addition objective on shorter operands, whil
 ## integer_addition_small_scaled
 
 Tests exact held-out integer addition with shorter operands while preserving the core accuracy and resource-efficiency constraints: exact answers, limited training data, parameter count, and numeric token count. This diagnostic is intended to determine whether the benchmark can show exact arithmetic learning before returning to the full decimal-addition target.
+
+This is a diagnostic experiment only because the paper does not report a directly comparable reference number for this scaled setting. Formal scoring remains focused on `decimal_addition_core`.
