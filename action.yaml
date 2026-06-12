@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: method_runs
-notes: "Retry 6-digit decimal addition with FoNE decoding directly from hidden-state Fourier coordinate pairs, matching Algorithm 2; run 260 epochs at lr=0.005 and evaluate."
+notes: "Run scaled decimal-addition reproduction with the actual FoNE algorithm and a digit-wise baseline; evaluate whether the constrained single-token method beats the baseline on a nontrivial feasible setting."
