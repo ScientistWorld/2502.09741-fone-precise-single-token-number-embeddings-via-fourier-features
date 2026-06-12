@@ -172,6 +172,8 @@ def evaluate_model(model, loader, tokenizer, device, decimal_places: int):
     total_loss = 0.0
     rows = []
     correct = 0
+    digit_correct = 0
+    digit_total = 0
     total = 0
     with torch.no_grad():
         for ids, numbers, labels, prompts, answers in loader:
@@ -179,12 +181,17 @@ def evaluate_model(model, loader, tokenizer, device, decimal_places: int):
             pairs = model(ids, numbers, tokenizer.num_id, tokenizer.pad_id)
             loss = fourier_digit_loss(pairs, labels)
             preds = decode_pairs(pairs, decimal_places)
+            device_digits = torch.arange(10, device=device, dtype=pairs.dtype)
+            basis = torch.stack((torch.cos(2 * math.pi * device_digits / 10), torch.sin(2 * math.pi * device_digits / 10)), dim=1)
+            pred_digits = (pairs @ basis.T).argmax(dim=-1)
+            digit_correct += int(pred_digits.eq(labels).sum().item())
+            digit_total += int(labels.numel())
             total_loss += loss.item() * len(answers)
             for prompt, answer, pred in zip(prompts, answers, preds):
                 rows.append({"prompt": prompt, "target": answer, "prediction": pred, "correct": pred == answer})
                 correct += int(pred == answer)
                 total += 1
-    return total_loss / max(total, 1), correct / max(total, 1), rows
+    return total_loss / max(total, 1), correct / max(total, 1), digit_correct / max(digit_total, 1), rows
 
 
 def main() -> None:
@@ -229,8 +236,8 @@ def main() -> None:
             opt.step()
             train_loss += loss.item() * ids.shape[0]
             seen += ids.shape[0]
-        val_loss, val_acc, _ = evaluate_model(model, val_loader, tokenizer, device, spec.decimal_places)
-        history.append({"epoch": epoch, "train_loss": train_loss / seen, "val_loss": val_loss, "val_exact_match": val_acc})
+        val_loss, val_acc, val_digit_acc, _ = evaluate_model(model, val_loader, tokenizer, device, spec.decimal_places)
+        history.append({"epoch": epoch, "train_loss": train_loss / seen, "val_loss": val_loss, "val_exact_match": val_acc, "val_digit_accuracy": val_digit_acc})
         print(json.dumps(history[-1]), flush=True)
         if val_acc >= best_acc:
             best_acc = val_acc
@@ -239,7 +246,7 @@ def main() -> None:
     checkpoint = torch.load(out_dir / "best.pt", map_location=device)
     model.load_state_dict(checkpoint["model"])
     test_loader = DataLoader(test_ds, cfg.batch_size, shuffle=False, collate_fn=lambda b: collate(b, tokenizer.pad_id))
-    test_loss, test_acc, rows = evaluate_model(model, test_loader, tokenizer, device, spec.decimal_places)
+    test_loss, test_acc, test_digit_acc, rows = evaluate_model(model, test_loader, tokenizer, device, spec.decimal_places)
     with (out_dir / "predictions.jsonl").open("w") as f:
         for row in rows:
             f.write(json.dumps(row) + "\n")
@@ -251,6 +258,7 @@ def main() -> None:
         "test_size": cfg.test_size,
         "test_loss": test_loss,
         "exact_match_accuracy": test_acc,
+        "digit_accuracy": test_digit_acc,
         "tokens_per_number": 1.0,
         "param_count_M": sum(p.numel() for p in model.parameters()) / 1e6,
         "history": history,
