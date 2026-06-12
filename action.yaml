@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Run scaled decimal-addition reproduction with the actual FoNE algorithm and a digit-wise baseline; evaluate whether the constrained single-token method beats the baseline on a nontrivial feasible setting."
+notes: "Retry the paper's 6-digit decimal-addition core setting with RMSNorm pre-norm FoNE blocks and a roughly paper-sized 37M-parameter model; evaluate exact-match and token-efficiency constraints."
