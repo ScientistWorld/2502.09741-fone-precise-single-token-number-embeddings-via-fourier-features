@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the paper's 6-digit decimal-addition core setting with RMSNorm pre-norm FoNE blocks and a roughly paper-sized 37M-parameter model; evaluate exact-match and token-efficiency constraints."
+notes: "Retry the core decimal-addition setting after fixing FoNE input periods to use operand digit length, with lower scheduled LR on the 37.8M RMSNorm model."

@@ -40,6 +40,12 @@
 - FoNE and digit-wise baseline both reached 0.003 exact-match accuracy on 5,000 held-out examples, with digit accuracies of 0.487 and 0.477 respectively.
 - This remains `method_runs`; the next job replaces LayerNorm Transformer blocks with RMSNorm pre-norm blocks and returns to the paper's 6-digit decimal-addition target with a larger model close to the reported parameter count.
 
+### [2026-06-12 19:21] - method_runs
+
+- RMSNorm 37.8M-parameter FoNE core run completed with exit code 0.
+- The run used the paper's 6,400-example decimal-addition setting and reached 0.0002 exact-match accuracy and 0.429 digit accuracy on 5,000 held-out examples.
+- This remains `method_runs`; the next job fixes the input FoNE period span to use operand digits instead of answer digits, and uses a lower scheduled learning rate to avoid the observed loss spikes.
+
 ## Stop Justification
 
 - Not stopped.

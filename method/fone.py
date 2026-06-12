@@ -42,6 +42,8 @@ class RunConfig:
     n_layers: int = 2
     n_heads: int = 4
     dropout: float = 0.0
+    warmup_fraction: float = 0.05
+    min_lr_ratio: float = 0.1
     output_dir: str = "checkpoints/fone_decimal_addition"
 
 
@@ -71,9 +73,9 @@ class FoNETokenizer:
         return ids, numbers
 
 
-def fourier_number_embedding(values: torch.Tensor, answer_digits: int, decimal_places: int, d_model: int) -> torch.Tensor:
+def fourier_number_embedding(values: torch.Tensor, number_digits: int, decimal_places: int, d_model: int) -> torch.Tensor:
     periods = torch.tensor(
-        [10.0 ** i for i in range(-decimal_places + 1, answer_digits - decimal_places + 1)],
+        [10.0 ** i for i in range(-decimal_places + 1, number_digits - decimal_places + 1)],
         device=values.device,
         dtype=values.dtype,
     )
@@ -145,8 +147,20 @@ class TransformerBlock(nn.Module):
 
 
 class FoNETransformer(nn.Module):
-    def __init__(self, vocab_size: int, d_model: int, n_layers: int, n_heads: int, max_len: int, answer_digits: int, decimal_places: int, dropout: float):
+    def __init__(
+        self,
+        vocab_size: int,
+        d_model: int,
+        n_layers: int,
+        n_heads: int,
+        max_len: int,
+        input_digits: int,
+        answer_digits: int,
+        decimal_places: int,
+        dropout: float,
+    ):
         super().__init__()
+        self.input_digits = input_digits
         self.answer_digits = answer_digits
         self.decimal_places = decimal_places
         self.d_model = d_model
@@ -163,7 +177,7 @@ class FoNETransformer(nn.Module):
         for row in range(bsz):
             positions = torch.nonzero(num_positions[row], as_tuple=False).flatten()
             if positions.numel():
-                fone = fourier_number_embedding(numbers[row, : positions.numel()], self.answer_digits, self.decimal_places, self.d_model)
+                fone = fourier_number_embedding(numbers[row, : positions.numel()], self.input_digits, self.decimal_places, self.d_model)
                 x[row, positions] = x[row, positions] + fone
         mask = ids.eq(pad_id)
         h = x
@@ -236,7 +250,17 @@ def main() -> None:
     max_len = max(len(x[0]) for x in train_ds.items + val_ds.items + test_ds.items)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = FoNETransformer(tokenizer.vocab_size, cfg.d_model, cfg.n_layers, cfg.n_heads, max_len, spec.answer_digits, spec.decimal_places, cfg.dropout).to(device)
+    model = FoNETransformer(
+        tokenizer.vocab_size,
+        cfg.d_model,
+        cfg.n_layers,
+        cfg.n_heads,
+        max_len,
+        spec.operand_digits,
+        spec.answer_digits,
+        spec.decimal_places,
+        cfg.dropout,
+    ).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=0.01)
     train_loader = DataLoader(train_ds, cfg.batch_size, shuffle=True, collate_fn=lambda b: collate(b, tokenizer.pad_id))
     val_loader = DataLoader(val_ds, cfg.batch_size, shuffle=False, collate_fn=lambda b: collate(b, tokenizer.pad_id))
@@ -245,6 +269,17 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     history = []
+    total_steps = max(1, cfg.epochs * len(train_loader))
+    warmup_steps = int(total_steps * cfg.warmup_fraction)
+    global_step = 0
+
+    def scheduled_lr(step: int) -> float:
+        if warmup_steps > 0 and step < warmup_steps:
+            return cfg.lr * float(step + 1) / float(warmup_steps)
+        progress = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
+        cosine = 0.5 * (1.0 + math.cos(math.pi * min(max(progress, 0.0), 1.0)))
+        return cfg.lr * (cfg.min_lr_ratio + (1.0 - cfg.min_lr_ratio) * cosine)
+
     for epoch in range(1, cfg.epochs + 1):
         model.train()
         train_loss = 0.0
@@ -256,11 +291,23 @@ def main() -> None:
             loss = fourier_digit_loss(pairs, labels)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            for group in opt.param_groups:
+                group["lr"] = scheduled_lr(global_step)
             opt.step()
+            global_step += 1
             train_loss += loss.item() * ids.shape[0]
             seen += ids.shape[0]
         val_loss, val_acc, val_digit_acc, _ = evaluate_model(model, val_loader, tokenizer, device, spec.decimal_places)
-        history.append({"epoch": epoch, "train_loss": train_loss / seen, "val_loss": val_loss, "val_exact_match": val_acc, "val_digit_accuracy": val_digit_acc})
+        history.append(
+            {
+                "epoch": epoch,
+                "train_loss": train_loss / seen,
+                "val_loss": val_loss,
+                "val_exact_match": val_acc,
+                "val_digit_accuracy": val_digit_acc,
+                "lr": opt.param_groups[0]["lr"],
+            }
+        )
         print(json.dumps(history[-1]), flush=True)
         metric = (val_acc, val_digit_acc)
         if metric >= best_metric:
