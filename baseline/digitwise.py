@@ -73,14 +73,42 @@ def collate(batch, pad_id: int):
     return ids, labels, prompts, answers
 
 
+class RMSNorm(nn.Module):
+    def __init__(self, dim: int, eps: float = 1e-6):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(dim))
+        self.eps = eps
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x * torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + self.eps) * self.weight
+
+
+class TransformerBlock(nn.Module):
+    def __init__(self, d_model: int, n_heads: int):
+        super().__init__()
+        self.attn_norm = RMSNorm(d_model)
+        self.attn = nn.MultiheadAttention(d_model, n_heads, batch_first=True)
+        self.ffn_norm = RMSNorm(d_model)
+        hidden = 4 * d_model
+        self.gate = nn.Linear(d_model, hidden, bias=False)
+        self.up = nn.Linear(d_model, hidden, bias=False)
+        self.down = nn.Linear(hidden, d_model, bias=False)
+
+    def forward(self, x: torch.Tensor, key_padding_mask: torch.Tensor) -> torch.Tensor:
+        attn_in = self.attn_norm(x)
+        attn_out, _ = self.attn(attn_in, attn_in, attn_in, key_padding_mask=key_padding_mask, need_weights=False)
+        x = x + attn_out
+        ffn_in = self.ffn_norm(x)
+        return x + self.down(torch.nn.functional.silu(self.gate(ffn_in)) * self.up(ffn_in))
+
+
 class DigitwiseTransformer(nn.Module):
     def __init__(self, vocab_size: int, d_model: int, n_layers: int, n_heads: int, max_len: int, answer_digits: int):
         super().__init__()
         self.token_emb = nn.Embedding(vocab_size, d_model)
         self.pos_emb = nn.Embedding(max_len, d_model)
-        layer = nn.TransformerEncoderLayer(d_model=d_model, nhead=n_heads, dim_feedforward=4 * d_model, activation="gelu", batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, n_layers)
-        self.norm = nn.LayerNorm(d_model)
+        self.blocks = nn.ModuleList([TransformerBlock(d_model, n_heads) for _ in range(n_layers)])
+        self.norm = RMSNorm(d_model)
         self.out = nn.Linear(d_model, answer_digits * 10)
         self.answer_digits = answer_digits
 
@@ -88,7 +116,9 @@ class DigitwiseTransformer(nn.Module):
         bsz, seq_len = ids.shape
         x = self.token_emb(ids) + self.pos_emb(torch.arange(seq_len, device=ids.device))[None, :]
         mask = ids.eq(pad_id)
-        h = self.encoder(x, src_key_padding_mask=mask)
+        h = x
+        for block in self.blocks:
+            h = block(h, mask)
         lengths = (~mask).sum(dim=1) - 1
         last = h[torch.arange(bsz, device=ids.device), lengths]
         return self.out(self.norm(last)).view(bsz, self.answer_digits, 10)

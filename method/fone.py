@@ -113,6 +113,37 @@ def collate(batch, pad_id: int):
     return ids, numbers, labels, prompts, answers
 
 
+class RMSNorm(nn.Module):
+    def __init__(self, dim: int, eps: float = 1e-6):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(dim))
+        self.eps = eps
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x * torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + self.eps) * self.weight
+
+
+class TransformerBlock(nn.Module):
+    def __init__(self, d_model: int, n_heads: int, dropout: float):
+        super().__init__()
+        self.attn_norm = RMSNorm(d_model)
+        self.attn = nn.MultiheadAttention(d_model, n_heads, dropout=dropout, batch_first=True)
+        self.ffn_norm = RMSNorm(d_model)
+        hidden = 4 * d_model
+        self.gate = nn.Linear(d_model, hidden, bias=False)
+        self.up = nn.Linear(d_model, hidden, bias=False)
+        self.down = nn.Linear(hidden, d_model, bias=False)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x: torch.Tensor, key_padding_mask: torch.Tensor) -> torch.Tensor:
+        attn_in = self.attn_norm(x)
+        attn_out, _ = self.attn(attn_in, attn_in, attn_in, key_padding_mask=key_padding_mask, need_weights=False)
+        x = x + self.dropout(attn_out)
+        ffn_in = self.ffn_norm(x)
+        ffn_out = self.down(torch.nn.functional.silu(self.gate(ffn_in)) * self.up(ffn_in))
+        return x + self.dropout(ffn_out)
+
+
 class FoNETransformer(nn.Module):
     def __init__(self, vocab_size: int, d_model: int, n_layers: int, n_heads: int, max_len: int, answer_digits: int, decimal_places: int, dropout: float):
         super().__init__()
@@ -121,17 +152,8 @@ class FoNETransformer(nn.Module):
         self.d_model = d_model
         self.token_emb = nn.Embedding(vocab_size, d_model)
         self.pos_emb = nn.Embedding(max_len, d_model)
-        layer = nn.TransformerEncoderLayer(
-            d_model=d_model,
-            nhead=n_heads,
-            dim_feedforward=4 * d_model,
-            dropout=dropout,
-            activation="gelu",
-            batch_first=True,
-            norm_first=True,
-        )
-        self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers)
-        self.norm = nn.LayerNorm(d_model)
+        self.blocks = nn.ModuleList([TransformerBlock(d_model, n_heads, dropout) for _ in range(n_layers)])
+        self.norm = RMSNorm(d_model)
 
     def forward(self, ids: torch.Tensor, numbers: torch.Tensor, num_id: int, pad_id: int) -> torch.Tensor:
         bsz, seq_len = ids.shape
@@ -144,7 +166,9 @@ class FoNETransformer(nn.Module):
                 fone = fourier_number_embedding(numbers[row, : positions.numel()], self.answer_digits, self.decimal_places, self.d_model)
                 x[row, positions] = x[row, positions] + fone
         mask = ids.eq(pad_id)
-        h = self.encoder(x, src_key_padding_mask=mask)
+        h = x
+        for block in self.blocks:
+            h = block(h, mask)
         lengths = (~mask).sum(dim=1) - 1
         last = self.norm(h[torch.arange(bsz, device=ids.device), lengths])
         return last[:, : 2 * self.answer_digits].view(bsz, self.answer_digits, 2)

@@ -34,6 +34,12 @@
 - The corrected decoder improved FoNE to 0.452 digit accuracy on 5,000 six-digit decimal-addition test examples, but exact-match accuracy remained 0.0.
 - This remains `method_runs`; the next job uses the same method on a shorter nontrivial decimal-addition setting with a digit-wise baseline to test the core representation claim at feasible scale.
 
+### [2026-06-12 19:08] - method_runs
+
+- Scaled decimal-addition job completed with exit code 0.
+- FoNE and digit-wise baseline both reached 0.003 exact-match accuracy on 5,000 held-out examples, with digit accuracies of 0.487 and 0.477 respectively.
+- This remains `method_runs`; the next job replaces LayerNorm Transformer blocks with RMSNorm pre-norm blocks and returns to the paper's 6-digit decimal-addition target with a larger model close to the reported parameter count.
+
 ## Stop Justification
 
 - Not stopped.

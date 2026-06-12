@@ -14,10 +14,11 @@
 - Larger 6-digit decimal-addition job on 6,400 training examples and 5,000 test examples completed successfully but did not establish the core claim: FoNE exact-match accuracy 0.0, digit accuracy 0.327; digit-wise baseline exact-match accuracy 0.0, digit accuracy 0.315.
 - FoNE retry with paper-order output digits and 260 epochs completed successfully but still did not establish the core claim: exact-match accuracy 0.0 and digit accuracy 0.368 on 5,000 test examples.
 - FoNE retry with direct hidden-state Fourier decoding completed successfully. It improved the 6-digit decimal-addition digit accuracy to 0.452, but exact-match accuracy remained 0.0 on 5,000 test examples.
+- Scaled decimal-addition job completed successfully. FoNE and digit-wise baseline both reached 0.003 exact-match accuracy; FoNE had 0.487 digit accuracy and the baseline had 0.477 digit accuracy. This does not establish the core claim.
 
 ## Remaining
 
-- Run the same FoNE computation on a shorter decimal-addition task with a digit-wise baseline to test whether the paper's representation advantage appears at a feasible scale.
+- Retry the paper's 6-digit decimal-addition target with RMSNorm pre-norm Transformer blocks and a parameter count close to the reported 37.55M setting.
 - Add more tasks, especially integer addition/subtraction/multiplication, if budget remains.
 
 ## Issues
@@ -26,6 +27,7 @@
 - The second run learned partial digit structure but no full answers. Inspection showed the reproduction was training answer digits in normal reading order, while FoNE's Fourier decoding in the paper enumerates fractional low-order digits first and integer digits from ones upward. This is now fixed in `data/arithmetic.py`.
 - The third run improved digit accuracy but still produced no test exact matches. Re-reading Section 3.2 showed the paper computes FoNE digit loss on pairs of dimensions from the model's last hidden state, not through a learned output projection. The method implementation now decodes directly from hidden-state coordinate pairs.
 - The fourth run improved digit learning but still did not form full answers on the six-digit decimal task at the reduced 18.9M-parameter scale. The next job reduces operand length while preserving the algorithm, output contract, held-out evaluation, and token/resource constraints.
+- The scaled run showed both models learning approximate numeric structure but not exact carry-sensitive arithmetic. The previous PyTorch encoder used LayerNorm, whereas the paper's Llama-style setup uses RMSNorm; LayerNorm can alter the coordinate-pair geometry used by FoNE. Both method and baseline blocks now use RMSNorm pre-norm attention/MLP blocks for the next run.
 
 ## Deviations from Paper
 
