@@ -1,84 +1,8 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Progress Log
 
-### [2026-06-12 17:30] - none
-
-- Read the paper markdown, including method, evaluation, and appendix settings.
-- Implemented the FoNE algorithm, digit-wise baseline, data generator, evaluator, scripts, and scoring reference.
-- Prepared first compute-node smoke job; milestone remains `none` until the job finishes successfully.
-
-### [2026-06-12 17:42] - method_runs
-
-- First GPU smoke job completed with exit code 0.
-- The implemented FoNE pipeline trained end-to-end, wrote predictions, and was evaluated through `scripts/evaluate.sh`.
-- Exact-match accuracy was 0 for the deliberately tiny 2,048-example/12-epoch run, so this does not support the core claim yet.
-
-### [2026-06-12 18:04] - method_runs
-
-- Larger 6-digit decimal-addition run completed with exit code 0.
-- FoNE reached 0.327 digit accuracy but 0 exact-match accuracy on 5,000 test examples; digit-wise baseline reached 0.315 digit accuracy and 0 exact-match accuracy.
-- This remains `method_runs`; the run exposed a label-order mismatch with the paper's Fourier decoding order, which has been fixed for the next job.
-
-### [2026-06-12 18:44] - method_runs
-
-- FoNE retry with paper-order labels and 260 epochs completed with exit code 0.
-- The corrected label order improved FoNE to 0.368 digit accuracy, but exact-match accuracy remained 0.0 on 5,000 test examples.
-- This remains `method_runs`; re-reading the paper identified that FoNE should decode directly from hidden-state coordinate pairs rather than through a learned output projection, and that implementation mismatch has been fixed for the next job.
-
-### [2026-06-12 18:52] - method_runs
-
-- FoNE retry with direct hidden-state Fourier decoding completed with exit code 0.
-- The corrected decoder improved FoNE to 0.452 digit accuracy on 5,000 six-digit decimal-addition test examples, but exact-match accuracy remained 0.0.
-- This remains `method_runs`; the next job uses the same method on a shorter nontrivial decimal-addition setting with a digit-wise baseline to test the core representation claim at feasible scale.
-
-### [2026-06-12 19:08] - method_runs
-
-- Scaled decimal-addition job completed with exit code 0.
-- FoNE and digit-wise baseline both reached 0.003 exact-match accuracy on 5,000 held-out examples, with digit accuracies of 0.487 and 0.477 respectively.
-- This remains `method_runs`; the next job replaces LayerNorm Transformer blocks with RMSNorm pre-norm blocks and returns to the paper's 6-digit decimal-addition target with a larger model close to the reported parameter count.
-
-### [2026-06-12 19:21] - method_runs
-
-- RMSNorm 37.8M-parameter FoNE core run completed with exit code 0.
-- The run used the paper's 6,400-example decimal-addition setting and reached 0.0002 exact-match accuracy and 0.429 digit accuracy on 5,000 held-out examples.
-- This remains `method_runs`; the next job fixes the input FoNE period span to use operand digits instead of answer digits, and uses a lower scheduled learning rate to avoid the observed loss spikes.
-
-### [2026-06-12 19:40] - method_runs
-
-- FoNE input-period correction run completed with exit code 0.
-- The run improved the core test result to 0.0004 exact-match accuracy and 0.462 digit accuracy on 5,000 held-out examples.
-- This remains `method_runs`; the next job switches from a widened 768-dimensional proxy to the Appendix G Table 6 model shape and reported arithmetic hyperparameters.
-
-### [2026-06-12 19:47] - method_runs
-
-- Appendix G Table 6-shaped FoNE run completed with exit code 0.
-- The run regressed to 0.0 exact-match accuracy and 0.202 digit accuracy on 5,000 held-out examples.
-- This remains `method_runs`; the next job fixes the remaining backbone mismatch by using decoder-only causal attention and returns to the best-performing wider custom configuration.
-
-### [2026-06-12 21:22] - none
-
-- Continuation audit after milestone reset confirmed the implementation is the actual FoNE computation, not a surrogate, but current scores do not support the core claim.
-- Fixed split de-duplication, preserved float64 numeric values for Fourier angle computation, and enabled the paper's optional learned FoNE input projection for the next run.
-
-### [2026-06-12 21:49] - none
-
-- Continuation retry completed with exit code 0 but reached 0.0 exact-match accuracy and 0.438 digit accuracy on the 6-digit decimal-addition target.
-- Added a scratch-initialized Llama-style decoder backend for FoNE and prepared a scaled integer-addition comparison against the digit-wise baseline.
-
-### [2026-06-12 22:04] - core_claim
-
-- Scaled integer-addition comparison completed with exit code 0.
-- FoNE with single-token number replacement, Fourier number embeddings, hidden-state Fourier digit decoding, learned input projection, and a scratch Llama-style decoder reached 0.8954 exact-match accuracy on 5,000 held-out examples.
-- The digit-wise Transformer baseline reached 0.02 exact-match accuracy on the same split while using 3 tokens per number versus FoNE's 1 token per number, supporting the paper's central efficiency claim on a scaled nontrivial setting.
-
-### [2026-06-12 22:31] - core_claim_plus
-
-- Six-digit decimal-addition run completed with exit code 0 using the Llama-style FoNE backend.
-- FoNE reached 0.9942 exact-match accuracy and 0.99917 digit accuracy on 5,000 held-out examples after training on 6,400 examples, matching the paper's core 0.99 exact-match claim at reduced test-set scale.
-- The same implementation also has the scaled integer-addition diagnostic, so the core claim is reproduced on the paper's main task plus an additional arithmetic setting.
-
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`.
