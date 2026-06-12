@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the core decimal-addition setting after fixing FoNE input periods to use operand digit length, with lower scheduled LR on the 37.8M RMSNorm model."
+notes: "Retry core decimal addition with the Appendix G Table 6 model shape: d_model 384, 6 layers, 8 heads, LR 0.005, batch 512, 100 epochs."

@@ -46,6 +46,12 @@
 - The run used the paper's 6,400-example decimal-addition setting and reached 0.0002 exact-match accuracy and 0.429 digit accuracy on 5,000 held-out examples.
 - This remains `method_runs`; the next job fixes the input FoNE period span to use operand digits instead of answer digits, and uses a lower scheduled learning rate to avoid the observed loss spikes.
 
+### [2026-06-12 19:40] - method_runs
+
+- FoNE input-period correction run completed with exit code 0.
+- The run improved the core test result to 0.0004 exact-match accuracy and 0.462 digit accuracy on 5,000 held-out examples.
+- This remains `method_runs`; the next job switches from a widened 768-dimensional proxy to the Appendix G Table 6 model shape and reported arithmetic hyperparameters.
+
 ## Stop Justification
 
 - Not stopped.

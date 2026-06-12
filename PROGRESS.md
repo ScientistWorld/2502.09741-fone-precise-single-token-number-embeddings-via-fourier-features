@@ -16,10 +16,11 @@
 - FoNE retry with direct hidden-state Fourier decoding completed successfully. It improved the 6-digit decimal-addition digit accuracy to 0.452, but exact-match accuracy remained 0.0 on 5,000 test examples.
 - Scaled decimal-addition job completed successfully. FoNE and digit-wise baseline both reached 0.003 exact-match accuracy; FoNE had 0.487 digit accuracy and the baseline had 0.477 digit accuracy. This does not establish the core claim.
 - RMSNorm 37.8M-parameter FoNE core run completed successfully with the paper's 6,400-example decimal-addition setting and 5,000 held-out tests. It reached 0.0002 exact-match accuracy and 0.429 digit accuracy, so it still does not establish the core claim.
+- FoNE input-period correction run completed successfully. It improved the core test result slightly to 0.0004 exact-match accuracy and 0.462 digit accuracy, but remains far below the paper's 0.99 exact-match claim.
 
 ## Remaining
 
-- Retry the paper's 6-digit decimal-addition target after correcting the FoNE input-period span to use operand digits rather than answer digits.
+- Retry the paper's 6-digit decimal-addition target using the Appendix G Table 6 model shape: hidden size 384, intermediate size 1536, 6 layers, and 8 attention heads.
 - Add more tasks, especially integer addition/subtraction/multiplication, if budget remains.
 
 ## Issues
@@ -30,9 +31,11 @@
 - The fourth run improved digit learning but still did not form full answers on the six-digit decimal task at the reduced 18.9M-parameter scale. The next job reduces operand length while preserving the algorithm, output contract, held-out evaluation, and token/resource constraints.
 - The scaled run showed both models learning approximate numeric structure but not exact carry-sensitive arithmetic. The previous PyTorch encoder used LayerNorm, whereas the paper's Llama-style setup uses RMSNorm; LayerNorm can alter the coordinate-pair geometry used by FoNE. Both method and baseline blocks now use RMSNorm pre-norm attention/MLP blocks for the next run.
 - The 37.8M RMSNorm run remained far below the paper's exact-match result and showed instability late in training. Inspection found another method-level mismatch: input number FoNE vectors were using the answer digit span, adding an extra high-period dimension for decimal-addition operands. The implementation now embeds input numbers over the operand digit span and uses a lower learning rate with warmup/cosine decay.
+- The input-period correction improved digit accuracy but still did not reproduce exact arithmetic. Re-reading Appendix G showed that matching the reported parameter count by widening hidden size to 768 changed the paper's listed architecture. The next job uses the Table 6 shape and the paper's reported arithmetic hyperparameters: learning rate 0.005, batch size 512, and 100 epochs.
 
 ## Deviations from Paper
 
 - The first job used a smaller Transformer and fewer training/test examples than the paper's 37.55M-parameter, 720k/80k/200k split. This was a smoke test to verify the actual algorithm before scaling.
 - The latest six-digit FoNE jobs kept the paper's 6,400-example data-efficiency setting for FoNE but used a reduced 5,000-example test set for turnaround. The RMSNorm run used a 37.8M-parameter Transformer, close to the paper's reported 37.55M setting.
+- The previous run used a wider 768-dimensional custom Transformer to approximate the reported parameter count. The next job instead follows the paper's model configuration table; the custom implementation may report fewer parameters because it does not include a large Llama tokenizer vocabulary embedding.
 - The `decimal_addition_small` diagnostic is a scaled procedural replacement with four input digits and two decimal places. This changes data scale only; it keeps the paper's number replacement, FoNE embedding addition, hidden-state Fourier digit decoding, and exact-match evaluation. It is not part of the current validated score because `reference.json` only contains the paper's core decimal-addition experiment.
