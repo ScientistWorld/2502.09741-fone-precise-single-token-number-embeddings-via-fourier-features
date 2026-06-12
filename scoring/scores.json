@@ -3,9 +3,9 @@
     "decimal_addition_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.0,
+          "exact_match_accuracy": 0.0002,
           "tokens_per_number": 1.0,
-          "param_count_M": 18.92096,
+          "param_count_M": 37.776384,
           "train_size": 6400,
           "test_size": 5000
         }
