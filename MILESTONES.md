@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: none**
 
 ## Progress Log
 
@@ -57,6 +57,11 @@
 - Appendix G Table 6-shaped FoNE run completed with exit code 0.
 - The run regressed to 0.0 exact-match accuracy and 0.202 digit accuracy on 5,000 held-out examples.
 - This remains `method_runs`; the next job fixes the remaining backbone mismatch by using decoder-only causal attention and returns to the best-performing wider custom configuration.
+
+### [2026-06-12 21:22] - none
+
+- Continuation audit after milestone reset confirmed the implementation is the actual FoNE computation, not a surrogate, but current scores do not support the core claim.
+- Fixed split de-duplication, preserved float64 numeric values for Fourier angle computation, and enabled the paper's optional learned FoNE input projection for the next run.
 
 ## Stop Justification
 

@@ -7,6 +7,7 @@
 - Implemented the FoNE computation: single `[NUM]` token replacement, Fourier number embedding added to token embeddings, and Fourier digit loss/decoding.
 - Implemented a digit-wise Transformer baseline and a method-agnostic evaluator.
 - First compute-node smoke job ran successfully through training, prediction writing, and scoring.
+- Follow-up audit confirmed `method/` implements the paper's actual FoNE algorithm rather than a surrogate. The evaluator remains method-agnostic and reads saved artifacts.
 
 ## Results
 
@@ -22,6 +23,7 @@
 ## Remaining
 
 - Retry the paper's 6-digit decimal-addition target with decoder-only causal attention. The prior custom Transformer blocks were bidirectional, unlike the Llama-style decoder backbone used in the paper.
+- The next retry also uses disjoint train/validation/test pairs, float64 number scatter before Fourier trigonometry, and the paper's optional learned linear map after FoNE input embeddings.
 - Add more tasks, especially integer addition/subtraction/multiplication, if budget remains.
 
 ## Issues
@@ -34,6 +36,7 @@
 - The 37.8M RMSNorm run remained far below the paper's exact-match result and showed instability late in training. Inspection found another method-level mismatch: input number FoNE vectors were using the answer digit span, adding an extra high-period dimension for decimal-addition operands. The implementation now embeds input numbers over the operand digit span and uses a lower learning rate with warmup/cosine decay.
 - The input-period correction improved digit accuracy but still did not reproduce exact arithmetic. Re-reading Appendix G showed that matching the reported parameter count by widening hidden size to 768 changed the paper's listed architecture, so the next job tested the Table 6 shape and reported arithmetic hyperparameters.
 - The Table 6-shaped custom model had far fewer active parameters than the paper-reported count and failed to learn useful digit structure. Another backbone mismatch was identified: the implementation used full bidirectional self-attention, while the paper uses a decoder-only Llama backbone. Both FoNE and digit-wise baseline blocks now use a causal attention mask.
+- The continuation audit found two fixable implementation-quality gaps: splits were not globally de-duplicated and numeric values were cast to float32 before Fourier embedding. Both are now fixed. The next run also enables the learnable linear FoNE input map used by the released code by default.
 
 ## Deviations from Paper
 

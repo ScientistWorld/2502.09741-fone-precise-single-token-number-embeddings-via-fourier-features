@@ -110,11 +110,13 @@ def generate_examples(
     seed: int,
     *,
     start_offset: int = 0,
+    exclude: set[tuple[int, int]] | None = None,
 ) -> list[ArithmeticExample]:
     spec = TASKS[task]
     rng = random.Random(seed)
     examples: list[ArithmeticExample] = []
     seen: set[tuple[int, int]] = set()
+    exclude = exclude or set()
 
     # Offset the stream deterministically for validation/test splits without
     # materializing a massive full dataset on the login node.
@@ -130,7 +132,7 @@ def generate_examples(
         if spec.name == "subtraction" and a < b:
             a, b = b, a
         key = (a, b)
-        if key in seen:
+        if key in seen or key in exclude:
             continue
         seen.add(key)
 
@@ -153,8 +155,9 @@ def generate_examples(
 
 
 def split_examples(task: str, train_size: int, val_size: int, test_size: int, seed: int) -> dict[str, list[ArithmeticExample]]:
-    return {
-        "train": generate_examples(task, train_size, seed, start_offset=0),
-        "val": generate_examples(task, val_size, seed + 1, start_offset=train_size),
-        "test": generate_examples(task, test_size, seed + 2, start_offset=train_size + val_size),
-    }
+    train = generate_examples(task, train_size, seed, start_offset=0)
+    used = {(ex.a, ex.b) for ex in train}
+    val = generate_examples(task, val_size, seed + 1, start_offset=train_size, exclude=used)
+    used.update((ex.a, ex.b) for ex in val)
+    test = generate_examples(task, test_size, seed + 2, start_offset=train_size + val_size, exclude=used)
+    return {"train": train, "val": val, "test": test}

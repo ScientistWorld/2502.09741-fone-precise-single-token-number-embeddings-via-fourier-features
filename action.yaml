@@ -1,5 +1,8 @@
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
-milestone: method_runs
-notes: "Retry core decimal addition with decoder-only causal attention, using the best-performing wider FoNE configuration from the previous core run."
+test: false
+milestone: none
+notes: "Run the core 6-digit decimal-addition FoNE reproduction after audit fixes: disjoint splits, float64 Fourier inputs, causal decoder attention, and learned FoNE input projection."

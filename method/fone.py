@@ -42,6 +42,7 @@ class RunConfig:
     n_layers: int = 2
     n_heads: int = 4
     dropout: float = 0.0
+    add_linear: bool = False
     warmup_fraction: float = 0.05
     min_lr_ratio: float = 0.1
     output_dir: str = "checkpoints/fone_decimal_addition"
@@ -104,12 +105,12 @@ def collate(batch, pad_id: int):
     max_len = max(len(x[0]) for x in batch)
     max_nums = max(len(x[1]) for x in batch)
     ids = torch.full((len(batch), max_len), pad_id, dtype=torch.long)
-    numbers = torch.zeros((len(batch), max_nums), dtype=torch.float32)
+    numbers = torch.zeros((len(batch), max_nums), dtype=torch.float64)
     labels = torch.tensor([x[2] for x in batch], dtype=torch.long)
     prompts, answers = [], []
     for row, (item_ids, nums, _digits, prompt, answer) in enumerate(batch):
         ids[row, : len(item_ids)] = torch.tensor(item_ids, dtype=torch.long)
-        numbers[row, : len(nums)] = torch.tensor(nums, dtype=torch.float32)
+        numbers[row, : len(nums)] = torch.tensor(nums, dtype=torch.float64)
         prompts.append(prompt)
         answers.append(answer)
     return ids, numbers, labels, prompts, answers
@@ -167,6 +168,7 @@ class FoNETransformer(nn.Module):
         answer_digits: int,
         decimal_places: int,
         dropout: float,
+        add_linear: bool,
     ):
         super().__init__()
         self.input_digits = input_digits
@@ -175,6 +177,7 @@ class FoNETransformer(nn.Module):
         self.d_model = d_model
         self.token_emb = nn.Embedding(vocab_size, d_model)
         self.pos_emb = nn.Embedding(max_len, d_model)
+        self.fone_linear = nn.Linear(d_model, d_model) if add_linear else None
         self.blocks = nn.ModuleList([TransformerBlock(d_model, n_heads, dropout) for _ in range(n_layers)])
         self.norm = RMSNorm(d_model)
 
@@ -187,6 +190,10 @@ class FoNETransformer(nn.Module):
             positions = torch.nonzero(num_positions[row], as_tuple=False).flatten()
             if positions.numel():
                 fone = fourier_number_embedding(numbers[row, : positions.numel()], self.input_digits, self.decimal_places, self.d_model)
+                if self.fone_linear is not None:
+                    fone = self.fone_linear(fone.to(dtype=x.dtype))
+                else:
+                    fone = fone.to(dtype=x.dtype)
                 x[row, positions] = x[row, positions] + fone
         mask = ids.eq(pad_id)
         h = x
@@ -243,7 +250,11 @@ def evaluate_model(model, loader, tokenizer, device, decimal_places: int):
 def main() -> None:
     parser = argparse.ArgumentParser()
     for field in RunConfig.__dataclass_fields__.values():
-        parser.add_argument(f"--{field.name.replace('_', '-')}", default=field.default, type=type(field.default))
+        flag = f"--{field.name.replace('_', '-')}"
+        if isinstance(field.default, bool):
+            parser.add_argument(flag, action=argparse.BooleanOptionalAction, default=field.default)
+        else:
+            parser.add_argument(flag, default=field.default, type=type(field.default))
     args = parser.parse_args()
     cfg = RunConfig(**{k: getattr(args, k) for k in RunConfig.__dataclass_fields__})
     random.seed(cfg.seed)
@@ -269,6 +280,7 @@ def main() -> None:
         spec.answer_digits,
         spec.decimal_places,
         cfg.dropout,
+        cfg.add_linear,
     ).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=0.01)
     train_loader = DataLoader(train_ds, cfg.batch_size, shuffle=True, collate_fn=lambda b: collate(b, tokenizer.pad_id))

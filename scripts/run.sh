@@ -21,6 +21,7 @@ python method/fone.py \
   --d-model 768 \
   --n-layers 4 \
   --n-heads 8 \
+  --add-linear \
   --output-dir checkpoints/fone_decimal_addition
 
 bash scripts/evaluate.sh
