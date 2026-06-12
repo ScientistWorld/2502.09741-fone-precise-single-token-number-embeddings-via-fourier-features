@@ -6,7 +6,13 @@ Tests whether a trained system can produce exact answers for multi-digit decimal
 - **Metric**: `exact_match_accuracy` (higher is better)
 - **Run**: `bash scripts/evaluate.sh`
 
-## Constraint: decimal_addition_core
+## Secondary: subtraction_core and multiplication_core
+
+Tests whether the same compact numeric representation transfers to additional arithmetic operations reported in Table 1.
+- **Metric**: `exact_match_accuracy` (higher is better)
+- **Run**: `bash scripts/evaluate.sh`
+
+## Constraints
 
 Tests whether high arithmetic accuracy is achieved without expanding each number into many tokens or scaling model/data resources.
 - **Metrics**: `tokens_per_number`, `param_count_M`, and `train_size` (lower is better)

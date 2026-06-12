@@ -62,16 +62,33 @@ def add_run(scores: dict, method_name: str, run_dir: str) -> None:
     scores["experiments"][experiment]["results"][method_name] = scored_metrics(metrics)
 
 
+def add_named_run(scores: dict, spec: str) -> None:
+    if "=" not in spec:
+        raise ValueError("--run entries must be METHOD=PATH")
+    method_name, run_dir = spec.split("=", 1)
+    if not method_name:
+        raise ValueError("--run method name cannot be empty")
+    add_run(scores, method_name, run_dir)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fone-dir", default="checkpoints/fone_decimal_addition")
     parser.add_argument("--digitwise-dir", default="checkpoints/digitwise_decimal_addition")
+    parser.add_argument(
+        "--run",
+        action="append",
+        default=[],
+        help="Additional run artifact as METHOD=PATH. May be repeated.",
+    )
     parser.add_argument("--out", default="scoring/scores.json")
     args = parser.parse_args()
 
     scores = {"experiments": {}}
     add_run(scores, "fone", args.fone_dir)
     add_run(scores, "digitwise", args.digitwise_dir)
+    for run_spec in args.run:
+        add_named_run(scores, run_spec)
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(scores, indent=2))

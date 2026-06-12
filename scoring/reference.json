@@ -2,7 +2,7 @@
   "experiments": {
     "decimal_addition_core": {
       "description": "6-digit decimal addition: exact-match accuracy, token efficiency, and parameter footprint from the paper's main data-efficiency setting.",
-      "weight": 1.0,
+      "weight": 0.5,
       "primary_metric": "exact_match_accuracy",
       "metrics": {
         "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0},
@@ -43,6 +43,98 @@
           "param_count_M": 37.55,
           "train_size": 409600,
           "test_size": 200000
+        }
+      }
+    },
+    "subtraction_core": {
+      "description": "5-digit integer subtraction: exact-match accuracy and token efficiency from Table 1.",
+      "weight": 0.25,
+      "primary_metric": "exact_match_accuracy",
+      "metrics": {
+        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25},
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.1},
+        "train_size": {"higher_is_better": false, "coefficient": -0.1},
+        "test_size": {"higher_is_better": true, "coefficient": 0.05}
+      },
+      "results": {
+        "fone": {
+          "type": "proposed",
+          "exact_match_accuracy": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 37.55,
+          "train_size": 720000,
+          "test_size": 200000
+        },
+        "digitwise": {
+          "type": "baseline",
+          "exact_match_accuracy": 0.9971,
+          "tokens_per_number": 5.0,
+          "param_count_M": 37.55,
+          "train_size": 720000,
+          "test_size": 200000
+        },
+        "subword": {
+          "type": "baseline",
+          "exact_match_accuracy": 0.9166,
+          "tokens_per_number": 2.0,
+          "param_count_M": 37.55,
+          "train_size": 720000,
+          "test_size": 200000
+        },
+        "xval": {
+          "type": "baseline",
+          "exact_match_accuracy": 0.0341,
+          "tokens_per_number": 1.0,
+          "param_count_M": 37.55,
+          "train_size": 720000,
+          "test_size": 200000
+        }
+      }
+    },
+    "multiplication_core": {
+      "description": "3-digit integer multiplication: exact-match accuracy and token efficiency from Table 1.",
+      "weight": 0.25,
+      "primary_metric": "exact_match_accuracy",
+      "metrics": {
+        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25},
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.1},
+        "train_size": {"higher_is_better": false, "coefficient": -0.1},
+        "test_size": {"higher_is_better": true, "coefficient": 0.05}
+      },
+      "results": {
+        "fone": {
+          "type": "proposed",
+          "exact_match_accuracy": 0.9856,
+          "tokens_per_number": 1.0,
+          "param_count_M": 37.55,
+          "train_size": 360000,
+          "test_size": 100000
+        },
+        "digitwise": {
+          "type": "baseline",
+          "exact_match_accuracy": 0.8121,
+          "tokens_per_number": 8.0,
+          "param_count_M": 37.55,
+          "train_size": 360000,
+          "test_size": 100000
+        },
+        "subword": {
+          "type": "baseline",
+          "exact_match_accuracy": 0.0805,
+          "tokens_per_number": 3.0,
+          "param_count_M": 37.55,
+          "train_size": 360000,
+          "test_size": 100000
+        },
+        "xval": {
+          "type": "baseline",
+          "exact_match_accuracy": 0.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 37.55,
+          "train_size": 360000,
+          "test_size": 100000
         }
       }
     }

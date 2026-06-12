@@ -26,7 +26,8 @@
 
 ## Remaining
 
-- Higher milestones would require reproducing more paper tables, especially the large-data digit-wise/subword baselines and additional arithmetic operations. The core environment is already usable.
+- A continuation job is prepared to train FoNE on the paper's Table 1 subtraction and multiplication tasks using the same validated Llama-style FoNE implementation. If both runs support the reported cross-task claim, the milestone can move from `core_claim` to `core_claim_plus` or higher depending on the achieved scores.
+- Higher milestones beyond that would require reproducing more paper tables, especially the large-data digit-wise/subword baselines, period ablations, and additional arithmetic operations. The core environment is already usable.
 
 ## Issues
 
@@ -46,6 +47,7 @@
 
 - The first job used a smaller Transformer and fewer training/test examples than the paper's 37.55M-parameter, 720k/80k/200k split. This was a smoke test to verify the actual algorithm before scaling.
 - The final six-digit FoNE job kept the paper's 6,400-example data-efficiency setting for FoNE but used a reduced 5,000-example test set for turnaround. It reached 0.9942 exact match versus the paper's 0.99 FoNE result.
+- The next submitted expansion run keeps the FoNE algorithm fixed but uses 6,400 training examples and 5,000 held-out tests for subtraction and multiplication rather than the paper's full 720k/360k training and 200k/100k test splits. This scales data volume for budget while preserving task format, model procedure, one-token numeric embedding, Fourier digit loss, and exact-match evaluation.
 - The previous run used a wider 768-dimensional custom Transformer to approximate the reported parameter count. The next job instead follows the paper's model configuration table; the custom implementation may report fewer parameters because it does not include a large Llama tokenizer vocabulary embedding.
 - The Table 6-shaped custom model reported 14.17M parameters rather than the paper's 37.55M because this compact reproduction uses a task-specific tokenizer with seven symbols instead of a large Llama vocabulary embedding. The next run returns to the wider 37.8M custom model while preserving the paper's decoder-only attention pattern.
 - The `decimal_addition_small` diagnostic is a scaled procedural replacement with four input digits and two decimal places. This changes data scale only; it keeps the paper's number replacement, FoNE embedding addition, hidden-state Fourier digit decoding, and exact-match evaluation. It is not part of the current validated score because `reference.json` only contains the paper's core decimal-addition experiment.
