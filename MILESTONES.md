@@ -81,5 +81,4 @@
 - The same implementation also has the scaled integer-addition diagnostic, so the core claim is reproduced on the paper's main task plus an additional arithmetic setting.
 
 ## Stop Justification
-
-- Reproduction reached `core_claim_plus`; no further GPU job is needed for the packaged environment.
+- Completed at milestone `core_claim_plus`.
