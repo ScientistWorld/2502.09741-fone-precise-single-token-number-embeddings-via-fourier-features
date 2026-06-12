@@ -1,5 +1,5 @@
 #!/bin/bash
-# Focused FoNE retry after aligning output digits to the paper's Fourier order.
+# Core FoNE retry with paper-style hidden-state Fourier decoding.
 
 set -e
 
@@ -14,7 +14,7 @@ python method/fone.py \
   --test-size 5000 \
   --epochs 260 \
   --batch-size 512 \
-  --lr 0.001 \
+  --lr 0.005 \
   --d-model 512 \
   --n-layers 6 \
   --n-heads 8 \

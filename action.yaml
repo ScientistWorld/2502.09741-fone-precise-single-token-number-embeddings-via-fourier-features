@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 6-digit decimal addition with FoNE after fixing paper-order digit labels; run 260 epochs at lr=0.001 and evaluate the resulting checkpoint."
+notes: "Retry 6-digit decimal addition with FoNE decoding directly from hidden-state Fourier coordinate pairs, matching Algorithm 2; run 260 epochs at lr=0.005 and evaluate."

@@ -132,7 +132,6 @@ class FoNETransformer(nn.Module):
         )
         self.encoder = nn.TransformerEncoder(layer, num_layers=n_layers)
         self.norm = nn.LayerNorm(d_model)
-        self.out = nn.Linear(d_model, 2 * answer_digits)
 
     def forward(self, ids: torch.Tensor, numbers: torch.Tensor, num_id: int, pad_id: int) -> torch.Tensor:
         bsz, seq_len = ids.shape
@@ -147,8 +146,8 @@ class FoNETransformer(nn.Module):
         mask = ids.eq(pad_id)
         h = self.encoder(x, src_key_padding_mask=mask)
         lengths = (~mask).sum(dim=1) - 1
-        last = h[torch.arange(bsz, device=ids.device), lengths]
-        return self.out(self.norm(last)).view(bsz, self.answer_digits, 2)
+        last = self.norm(h[torch.arange(bsz, device=ids.device), lengths])
+        return last[:, : 2 * self.answer_digits].view(bsz, self.answer_digits, 2)
 
 
 def fourier_digit_loss(pred_pairs: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:

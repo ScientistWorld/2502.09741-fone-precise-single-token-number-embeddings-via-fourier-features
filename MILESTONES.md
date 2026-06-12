@@ -22,6 +22,12 @@
 - FoNE reached 0.327 digit accuracy but 0 exact-match accuracy on 5,000 test examples; digit-wise baseline reached 0.315 digit accuracy and 0 exact-match accuracy.
 - This remains `method_runs`; the run exposed a label-order mismatch with the paper's Fourier decoding order, which has been fixed for the next job.
 
+### [2026-06-12 18:44] - method_runs
+
+- FoNE retry with paper-order labels and 260 epochs completed with exit code 0.
+- The corrected label order improved FoNE to 0.368 digit accuracy, but exact-match accuracy remained 0.0 on 5,000 test examples.
+- This remains `method_runs`; re-reading the paper identified that FoNE should decode directly from hidden-state coordinate pairs rather than through a learned output projection, and that implementation mismatch has been fixed for the next job.
+
 ## Stop Justification
 
 - Not stopped.
