@@ -6,6 +6,8 @@
 - Implemented procedural arithmetic data generation for decimal addition and related tasks.
 - Implemented the FoNE computation: single `[NUM]` token replacement, Fourier number embedding added to token embeddings, and Fourier digit loss/decoding.
 - Implemented a digit-wise Transformer baseline and a method-agnostic evaluator.
+- Continuation audit confirmed the implementation is not a surrogate: the paper's number replacement, Fourier feature embedding, hidden-state digit-pair loss, and Fourier decoding are present in `method/fone.py`.
+- Continuation audit confirmed `eval/` reads saved `metrics.json` and `predictions.jsonl` artifacts without importing `method/`.
 - First compute-node smoke job ran successfully through training, prediction writing, and scoring.
 - Follow-up audit confirmed `method/` implements the paper's actual FoNE algorithm rather than a surrogate. The evaluator remains method-agnostic and reads saved artifacts.
 - The scratch Llama-style FoNE backend reproduces the paper's six-digit decimal-addition core result.
@@ -23,6 +25,7 @@
 - Continuation-run FoNE retry with split de-duplication, float64 Fourier angle computation, learned FoNE input map, and causal custom attention completed successfully. It reached 0.0 exact-match accuracy and 0.438 digit accuracy on the 6-digit decimal-addition target, so the core claim is still not reproduced.
 - Scaled integer-addition comparison with the scratch Llama-style FoNE backend completed successfully. FoNE reached 0.8954 exact-match accuracy and 0.97155 digit accuracy on 5,000 held-out examples using 1 token per number and 13.43M parameters. The digit-wise baseline reached 0.02 exact-match accuracy and 0.51305 digit accuracy using 3 tokens per number and 14.19M parameters. This establishes the core FoNE claim on a scaled nontrivial arithmetic setting, but not yet on the paper's six-digit decimal benchmark.
 - Six-digit decimal-addition core run completed successfully. FoNE reached 0.9942 exact-match accuracy and 0.99917 digit accuracy on 5,000 held-out examples using 6,400 training examples, 1 token per number, and 13.43M active parameters. The paper reports 0.99 exact match for FoNE with 6,400 training examples, 1 token per number, 37.55M parameters, and 200,000 held-out examples.
+- No completed subtraction or multiplication artifacts were present during the continuation audit, so the prior `core_claim_plus` claim is not restored yet.
 
 ## Remaining
 
