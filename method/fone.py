@@ -79,17 +79,19 @@ class FoNETokenizer:
         return ids, numbers
 
 
-def fourier_number_embedding(values: torch.Tensor, number_digits: int, decimal_places: int, d_model: int) -> torch.Tensor:
+def compact_fourier_number_embedding(values: torch.Tensor, number_digits: int, decimal_places: int) -> torch.Tensor:
     periods = torch.tensor(
         [10.0 ** i for i in range(-decimal_places + 1, number_digits - decimal_places + 1)],
         device=values.device,
         dtype=values.dtype,
     )
     angles = 2.0 * math.pi * values[:, None] / periods[None, :]
-    emb = torch.stack((torch.cos(angles), torch.sin(angles)), dim=-1).flatten(1)
-    if emb.shape[1] < d_model:
-        emb = torch.nn.functional.pad(emb, (0, d_model - emb.shape[1]))
-    return emb[:, :d_model]
+    return torch.stack((torch.cos(angles), torch.sin(angles)), dim=-1).flatten(1)
+
+
+def zero_padded_fourier_number_embedding(values: torch.Tensor, number_digits: int, decimal_places: int, d_model: int) -> torch.Tensor:
+    emb = compact_fourier_number_embedding(values, number_digits, decimal_places)
+    return torch.nn.functional.pad(emb, (0, max(0, d_model - emb.shape[1])))[:, :d_model]
 
 
 class ArithmeticDataset(Dataset):
@@ -186,7 +188,8 @@ class FoNETransformer(nn.Module):
         self.d_model = d_model
         self.backbone = backbone
         self.pad_id = pad_id
-        self.fone_linear = nn.Linear(d_model, d_model) if add_linear else None
+        self.fone_dim = 2 * (input_digits + decimal_places)
+        self.fone_linear = nn.Linear(self.fone_dim, d_model) if add_linear else None
         self.norm = RMSNorm(d_model)
         if backbone == "custom":
             self.token_emb = nn.Embedding(vocab_size, d_model)
@@ -229,10 +232,20 @@ class FoNETransformer(nn.Module):
         for row in range(bsz):
             positions = torch.nonzero(num_positions[row], as_tuple=False).flatten()
             if positions.numel():
-                fone = fourier_number_embedding(numbers[row, : positions.numel()], self.input_digits, self.decimal_places, self.d_model)
                 if self.fone_linear is not None:
+                    fone = compact_fourier_number_embedding(
+                        numbers[row, : positions.numel()],
+                        self.input_digits,
+                        self.decimal_places,
+                    )
                     fone = self.fone_linear(fone.to(dtype=x.dtype))
                 else:
+                    fone = zero_padded_fourier_number_embedding(
+                        numbers[row, : positions.numel()],
+                        self.input_digits,
+                        self.decimal_places,
+                        self.d_model,
+                    )
                     fone = fone.to(dtype=x.dtype)
                 x[row, positions] = x[row, positions] + fone
         mask = ids.eq(pad_id)

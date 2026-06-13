@@ -52,14 +52,27 @@ def scored_metrics(metrics: dict) -> dict:
     }
 
 
-def add_run(scores: dict, method_name: str, run_dir: str) -> None:
+def add_run(scores: dict, method_name: str, run_dir: str, *, optional: bool = False) -> None:
     path = Path(run_dir)
     if not path.exists():
-        return
+        if optional:
+            return
+        raise FileNotFoundError(f"required run directory does not exist: {run_dir}")
+    if not (path / "metrics.json").exists() or not (path / "predictions.jsonl").exists():
+        if optional:
+            return
+        raise FileNotFoundError(f"required run artifacts are missing in {run_dir}")
     metrics = load_run(path)
     experiment = EXPERIMENT_BY_TASK.get(metrics["task"], metrics["task"])
     scores["experiments"].setdefault(experiment, {"results": {}})
     scores["experiments"][experiment]["results"][method_name] = scored_metrics(metrics)
+
+
+def add_optional_run(scores: dict, method_name: str, run_dir: str) -> None:
+    path = Path(run_dir)
+    if not path.exists():
+        return
+    add_run(scores, method_name, run_dir, optional=False)
 
 
 def add_named_run(scores: dict, spec: str) -> None:
@@ -74,7 +87,7 @@ def add_named_run(scores: dict, spec: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fone-dir", default="checkpoints/fone_decimal_addition")
-    parser.add_argument("--digitwise-dir", default="checkpoints/digitwise_decimal_addition")
+    parser.add_argument("--digitwise-dir", default="")
     parser.add_argument(
         "--run",
         action="append",
@@ -85,8 +98,10 @@ def main() -> None:
     args = parser.parse_args()
 
     scores = {"experiments": {}}
-    add_run(scores, "fone", args.fone_dir)
-    add_run(scores, "digitwise", args.digitwise_dir)
+    if args.fone_dir:
+        add_run(scores, "fone", args.fone_dir)
+    if args.digitwise_dir:
+        add_optional_run(scores, "digitwise", args.digitwise_dir)
     for run_spec in args.run:
         add_named_run(scores, run_spec)
     out_path = Path(args.out)
