@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Retry FoNE multiplication at the paper's 360k training-example scale after the 50k run reached 0.1778 exact match; evaluate merged decimal, subtraction, and multiplication artifacts."
+milestone: secondary_claims
+notes: "Continue the 360k-example FoNE multiplication checkpoint for 8 lower-learning-rate epochs after reaching 0.8628 exact match; evaluate merged decimal, subtraction, and multiplication artifacts."
