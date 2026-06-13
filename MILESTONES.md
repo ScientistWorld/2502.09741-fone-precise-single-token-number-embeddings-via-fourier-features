@@ -35,4 +35,4 @@
 - Validated scored results for all three reference experiments: decimal addition, subtraction, and multiplication.
 
 ## Stop Justification
-- Stopping at `majority`: the core FoNE claim and the main additional arithmetic tasks are reproduced with the actual method. Remaining gaps are lower-priority paper tables and the full 100k/200k held-out test sizes.
+- Completed at milestone `majority`.

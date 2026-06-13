@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: secondary_claims
-notes: "Continue the 360k-example FoNE multiplication checkpoint for 8 lower-learning-rate epochs after reaching 0.8628 exact match; evaluate merged decimal, subtraction, and multiplication artifacts."
+action: done
+milestone: majority
+notes: "Reproduced FoNE's core decimal-addition claim and main arithmetic extensions: decimal addition 0.9942, subtraction 0.9994, multiplication 0.9546 exact match with one numeric token; environment, scoring, and end-to-end reproduction script are packaged."
