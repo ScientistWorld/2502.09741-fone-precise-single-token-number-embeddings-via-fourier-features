@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: secondary_claims**
+**Current: majority**
 
 ## Progress Log
 
@@ -29,5 +29,10 @@
 - Scored FoNE at 0.8628 exact-match accuracy and 0.9743 digit accuracy on 5,000 held-out multiplication examples, improving over the paper's digitwise baseline while preserving one token per number.
 - Added checkpoint resume support to continue the still-improving multiplication run.
 
+### [2026-06-13 00:05] - majority
+- Continued the 360,000-example multiplication checkpoint for eight additional lower-learning-rate epochs.
+- Improved FoNE multiplication to 0.9546 exact-match accuracy and 0.9917 digit accuracy on 5,000 held-out examples.
+- Validated scored results for all three reference experiments: decimal addition, subtraction, and multiplication.
+
 ## Stop Justification
-- Not stopped; continuing from the validated `secondary_claims` result to improve the multiplication Table 1 score.
+- Stopping at `majority`: the core FoNE claim and the main additional arithmetic tasks are reproduced with the actual method. Remaining gaps are lower-priority paper tables and the full 100k/200k held-out test sizes.
