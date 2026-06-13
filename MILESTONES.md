@@ -12,4 +12,4 @@
 - Submitting a regeneration job so the saved scores are produced by the corrected packaged code.
 
 ## Stop Justification
-- Not stopped. A regeneration job is pending for the corrected packaged code.
+- Completed at milestone `secondary_claims`.
