@@ -12,4 +12,4 @@
 - Submitting a regeneration job so the saved scores are produced by the corrected packaged code.
 
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Completed at milestone `majority`.

@@ -284,4 +284,4 @@ Generate arithmetic expressions with uniformly sampled operands under the same t
 **Current: secondary_claims**
 
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Completed at milestone `majority`.
