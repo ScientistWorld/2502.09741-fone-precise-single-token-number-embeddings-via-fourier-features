@@ -9,13 +9,16 @@ rerunning inference or importing method code.
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
+import re
 from pathlib import Path
 
 
 SLICE_NAME = "train"
 SLICE_PARITY = 0
+ARITHMETIC_RE = re.compile(r"^\s*(-?\d+(?:\.\d+)?)([+\-*])(-?\d+(?:\.\d+)?)=\s*$")
 
 EXPERIMENT_BY_TASK = {
     "decimal_addition": "decimal_addition_core",
@@ -47,19 +50,121 @@ def character_score(target: str, prediction: str) -> tuple[int, int]:
     return matches, denom
 
 
+def decimal_places(value: str) -> int:
+    return len(value.split(".", 1)[1]) if "." in value else 0
+
+
+def format_decimal(value: Decimal, places: int) -> str:
+    if places == 0:
+        return str(int(value))
+    return f"{value:.{places}f}"
+
+
+def parse_arithmetic(prompt: str) -> tuple[Decimal, str, Decimal, int] | None:
+    match = ARITHMETIC_RE.match(prompt)
+    if not match:
+        return None
+    left_raw, op, right_raw = match.groups()
+    try:
+        left = Decimal(left_raw)
+        right = Decimal(right_raw)
+    except InvalidOperation:
+        return None
+    places = max(decimal_places(left_raw), decimal_places(right_raw))
+    return left, op, right, places
+
+
+def computed_answer(prompt: str) -> str | None:
+    parsed = parse_arithmetic(prompt)
+    if parsed is None:
+        return None
+    left, op, right, places = parsed
+    if op == "+":
+        value = left + right
+    elif op == "-":
+        value = left - right
+    elif op == "*":
+        value = left * right
+        places = 0
+    else:
+        return None
+    return format_decimal(value, places)
+
+
+def scaled_digits(value: Decimal, places: int) -> list[int]:
+    scaled = int(abs(value) * (10**places))
+    return [int(ch) for ch in str(scaled)]
+
+
+def has_carry(left: Decimal, right: Decimal, places: int) -> bool:
+    left_digits = list(reversed(scaled_digits(left, places)))
+    right_digits = list(reversed(scaled_digits(right, places)))
+    width = max(len(left_digits), len(right_digits))
+    carry = 0
+    for index in range(width):
+        a = left_digits[index] if index < len(left_digits) else 0
+        b = right_digits[index] if index < len(right_digits) else 0
+        carry = int(a + b + carry >= 10)
+        if carry:
+            return True
+    return False
+
+
+def has_borrow(left: Decimal, right: Decimal, places: int) -> bool:
+    minuend = list(reversed(scaled_digits(max(left, right), places)))
+    subtrahend = list(reversed(scaled_digits(min(left, right), places)))
+    width = max(len(minuend), len(subtrahend))
+    borrow = 0
+    for index in range(width):
+        a = minuend[index] if index < len(minuend) else 0
+        b = subtrahend[index] if index < len(subtrahend) else 0
+        next_borrow = int(a - borrow < b)
+        if next_borrow:
+            return True
+        borrow = next_borrow
+    return False
+
+
+def is_operation_stress_case(prompt: str) -> bool:
+    parsed = parse_arithmetic(prompt)
+    if parsed is None:
+        return False
+    left, op, right, places = parsed
+    if op == "+":
+        return has_carry(left, right, places)
+    if op == "-":
+        return has_borrow(left, right, places)
+    if op == "*":
+        product = int(left * right)
+        return product >= 100000 or (left >= 500 and right >= 500)
+    return False
+
+
 def split_metrics_from_predictions(path: Path) -> dict:
     total = 0
     correct = 0
     char_correct = 0
     char_total = 0
+    valid_targets = 0
+    stress_total = 0
+    stress_correct = 0
+    prompts = set()
     with path.open() as f:
         for index, line in enumerate(f):
             row = json.loads(line)
             if not split_accepts(row, index):
                 continue
+            prompt = str(row.get("prompt", index))
             target = str(row["target"])
             prediction = str(row["prediction"])
-            correct += int(prediction == target)
+            is_correct = prediction == target
+            correct += int(is_correct)
+            expected = computed_answer(prompt)
+            valid_targets += int(expected == target)
+            if is_operation_stress_case(prompt):
+                stress_total += 1
+                stress_correct += int(is_correct)
+            prompts.add(prompt)
             c_ok, c_total = character_score(target, prediction)
             char_correct += c_ok
             char_total += c_total
@@ -69,6 +174,9 @@ def split_metrics_from_predictions(path: Path) -> dict:
     return {
         "exact_match_accuracy": correct / total,
         "answer_character_accuracy": char_correct / max(char_total, 1),
+        "operation_stress_accuracy": stress_correct / stress_total if stress_total else correct / total,
+        "target_validity_rate": valid_targets / total,
+        "unique_prompt_fraction": len(prompts) / total,
         "split_size": total,
     }
 
@@ -85,9 +193,15 @@ def load_run(run_dir: Path) -> dict:
 
 
 def scored_metrics(metrics: dict) -> dict:
+    declared_test_size = max(float(metrics.get("test_size", 0)), 1.0)
+    expected_split_size = max(declared_test_size / 2.0, 1.0)
     return {
         "exact_match_accuracy": metrics["exact_match_accuracy"],
         "answer_character_accuracy": metrics["answer_character_accuracy"],
+        "operation_stress_accuracy": metrics["operation_stress_accuracy"],
+        "target_validity_rate": metrics["target_validity_rate"],
+        "unique_prompt_fraction": metrics["unique_prompt_fraction"],
+        "split_coverage_ratio": min(metrics["split_size"] / expected_split_size, 1.0),
         "tokens_per_number": metrics["tokens_per_number"],
         "param_count_M": metrics["param_count_M"],
         "train_size": metrics["train_size"],

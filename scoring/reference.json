@@ -5,12 +5,16 @@
       "weight": 0.5,
       "primary_metric": "exact_match_accuracy",
       "metrics": {
-        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Exact-match accuracy of the emitted numeric answer on the scored prediction slice."},
         "answer_character_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Per-character accuracy of the emitted numeric answer, providing near-miss signal when exact match is too coarse."},
-        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1},
-        "train_size": {"higher_is_better": false, "coefficient": -0.2},
-        "test_size": {"higher_is_better": true, "coefficient": 0.05}
+        "operation_stress_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Exact-match accuracy on carry, borrow, or large-product cases that shortcut arithmetic rules are likely to miss."},
+        "target_validity_rate": {"higher_is_better": true, "coefficient": 0.25, "description": "Fraction of prediction rows whose target is the arithmetically correct answer for the prompt."},
+        "unique_prompt_fraction": {"higher_is_better": true, "coefficient": 0.15, "description": "Fraction of scored rows with distinct prompts, penalizing duplicated easy examples."},
+        "split_coverage_ratio": {"higher_is_better": true, "coefficient": 0.2, "description": "Fraction of the declared held-out artifact covered by this deterministic slice, capped at one."},
+        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25, "description": "Average token count used to represent each input number; lower preserves the paper's compact-representation constraint."},
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count in millions, discouraging gains from simply scaling the model."},
+        "train_size": {"higher_is_better": false, "coefficient": -0.2, "description": "Number of supervised training examples used, preserving the data-efficiency claim."},
+        "test_size": {"higher_is_better": true, "coefficient": 0.0, "description": "Informational count of scored rows in this slice; coverage is scored separately."}
       },
       "results": {
         "fone": {
@@ -52,12 +56,16 @@
       "weight": 0.25,
       "primary_metric": "exact_match_accuracy",
       "metrics": {
-        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Exact-match accuracy of the emitted numeric answer on the scored prediction slice."},
         "answer_character_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Per-character accuracy of the emitted numeric answer, providing near-miss signal when exact match is too coarse."},
-        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1},
-        "train_size": {"higher_is_better": false, "coefficient": -0.1},
-        "test_size": {"higher_is_better": true, "coefficient": 0.05}
+        "operation_stress_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Exact-match accuracy on carry, borrow, or large-product cases that shortcut arithmetic rules are likely to miss."},
+        "target_validity_rate": {"higher_is_better": true, "coefficient": 0.25, "description": "Fraction of prediction rows whose target is the arithmetically correct answer for the prompt."},
+        "unique_prompt_fraction": {"higher_is_better": true, "coefficient": 0.15, "description": "Fraction of scored rows with distinct prompts, penalizing duplicated easy examples."},
+        "split_coverage_ratio": {"higher_is_better": true, "coefficient": 0.2, "description": "Fraction of the declared held-out artifact covered by this deterministic slice, capped at one."},
+        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25, "description": "Average token count used to represent each input number; lower preserves the paper's compact-representation constraint."},
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count in millions, discouraging gains from simply scaling the model."},
+        "train_size": {"higher_is_better": false, "coefficient": -0.1, "description": "Number of supervised training examples used, preserving the data-efficiency claim."},
+        "test_size": {"higher_is_better": true, "coefficient": 0.0, "description": "Informational count of scored rows in this slice; coverage is scored separately."}
       },
       "results": {
         "fone": {
@@ -99,12 +107,16 @@
       "weight": 0.25,
       "primary_metric": "exact_match_accuracy",
       "metrics": {
-        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Exact-match accuracy of the emitted numeric answer on the scored prediction slice."},
         "answer_character_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Per-character accuracy of the emitted numeric answer, providing near-miss signal when exact match is too coarse."},
-        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1},
-        "train_size": {"higher_is_better": false, "coefficient": -0.1},
-        "test_size": {"higher_is_better": true, "coefficient": 0.05}
+        "operation_stress_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Exact-match accuracy on carry, borrow, or large-product cases that shortcut arithmetic rules are likely to miss."},
+        "target_validity_rate": {"higher_is_better": true, "coefficient": 0.25, "description": "Fraction of prediction rows whose target is the arithmetically correct answer for the prompt."},
+        "unique_prompt_fraction": {"higher_is_better": true, "coefficient": 0.15, "description": "Fraction of scored rows with distinct prompts, penalizing duplicated easy examples."},
+        "split_coverage_ratio": {"higher_is_better": true, "coefficient": 0.2, "description": "Fraction of the declared held-out artifact covered by this deterministic slice, capped at one."},
+        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25, "description": "Average token count used to represent each input number; lower preserves the paper's compact-representation constraint."},
+        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count in millions, discouraging gains from simply scaling the model."},
+        "train_size": {"higher_is_better": false, "coefficient": -0.1, "description": "Number of supervised training examples used, preserving the data-efficiency claim."},
+        "test_size": {"higher_is_better": true, "coefficient": 0.0, "description": "Informational count of scored rows in this slice; coverage is scored separately."}
       },
       "results": {
         "fone": {
