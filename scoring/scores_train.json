@@ -21,12 +21,6 @@
       "slice": "train",
       "experiment": "multiplication_core",
       "method": "fone",
-      "run_dir": "/home/user/checkpoints/fone_multiplication"
-    },
-    {
-      "slice": "train",
-      "experiment": "multiplication_core",
-      "method": "fone",
       "run_dir": "/home/user/checkpoints/fone_multiplication_continued"
     },
     {
