@@ -38,6 +38,6 @@
 - [x] `core_claim`
 - [x] `core_claim_plus`
 - [x] `secondary_claims`
-- [ ] `majority`
+- [ ] `majority` - pending fresh paper-scale regeneration and baseline score
 - [ ] `near_complete`
 - [ ] `full`

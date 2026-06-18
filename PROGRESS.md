@@ -13,6 +13,7 @@
 - The scratch Llama-style FoNE backend reproduces the paper's six-digit decimal-addition core result.
 - Final packaging audit fixed three issues before resubmission: `scripts/run.sh` is self-contained, `eval/` fails on missing required artifacts, and the optional FoNE linear map now projects from compact Fourier features to the model dimension as described in the paper.
 - Follow-up packaging audit found and fixed two fresh-run issues: the learned FoNE input map now uses the compact operand Fourier width, and `scripts/baseline.sh` can score a baseline-only run without requiring nonexistent FoNE artifacts.
+- Continuation audit confirmed the FoNE algorithm is real, but found the next regeneration script still used reduced held-out sizes and omitted reproduced baseline rows. `scripts/reproduce.sh` now uses paper-scale held-out sizes for the formal FoNE targets and adds a scored digit-wise decimal-addition baseline.
 
 ## Results
 
@@ -36,7 +37,7 @@
 ## Remaining
 
 - Higher milestones would require reproducing more paper tables, especially the large-data digit-wise/subword baselines, period ablations, additional arithmetic operations, and the full 100k/200k held-out test sizes. The current gym is usable and scores the core claim plus the main additional arithmetic tasks.
-- A regeneration job is pending to refresh scored artifacts after the fresh-run FoNE linear-map dimension and baseline scoring fixes.
+- A regeneration job is pending to refresh scored artifacts after the fresh-run FoNE linear-map dimension fix, paper-scale held-out evaluation sizes, and the added digit-wise decimal-addition baseline.
 
 ## Issues
 
@@ -57,6 +58,7 @@
 - Continuing the 360,000-example multiplication checkpoint improved test exact match from 0.8628 to 0.9546. Validation exact match plateaued at 0.9574 over the last two continuation epochs, so additional small continuations are less likely to change the milestone meaningfully.
 - A final audit found the `--add-linear` FoNE alignment was implemented as a padded `d_model -> d_model` map instead of the paper's compact `2(m+n) -> d_model` map. This is fixed, and the next job regenerates scores from the corrected code.
 - A follow-up audit found the compact input width should be `2 * operand_digits` for the scaled decimal representation used by `data/arithmetic.py`; using `2 * (operand_digits + decimal_places)` would fail fresh decimal runs with `--add-linear`. This is fixed before the regeneration job.
+- A continuation audit found that the formal results used reduced held-out test sizes and no reproduced baseline rows. The next job evaluates decimal addition and subtraction on 200,000 held-out examples, multiplication on 100,000 held-out examples, and includes a same-data digit-wise decimal-addition baseline.
 
 ## Deviations from Paper
 

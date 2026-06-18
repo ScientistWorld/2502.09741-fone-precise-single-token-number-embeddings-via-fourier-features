@@ -17,5 +17,10 @@
 - Fixed the fresh-run FoNE linear-map input dimension for decimal operands and fixed `scripts/baseline.sh` scoring when no FoNE artifact is requested.
 - Submitting a fresh packaged regeneration job from `scripts/reproduce.sh`.
 
+### [2026-06-18 20:05] - secondary_claims
+- Continuation audit confirmed `method/fone.py` implements the actual FoNE embedding and Fourier digit loss rather than a surrogate.
+- Identified remaining experiment-scope gaps: reduced held-out sizes and no reproduced baseline rows in the formal regeneration script.
+- Updated `scripts/reproduce.sh` to use paper-scale held-out sizes for formal FoNE targets and to train/evaluate a digit-wise decimal-addition baseline.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.
