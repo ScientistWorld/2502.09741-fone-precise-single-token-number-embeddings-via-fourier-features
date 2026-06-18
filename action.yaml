@@ -4,4 +4,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Retry split scoring after fixing evaluator wrappers to accept a positional artifact root."
+notes: "Rerun split scoring after de-duplicating repeated method/experiment artifact provenance."

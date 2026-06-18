@@ -240,6 +240,11 @@ def add_run(
         return
     scores["experiments"].setdefault(experiment, {"results": {}})
     scores["experiments"][experiment]["results"][method_name] = scored_metrics(metrics)
+    scores["artifacts"] = [
+        item
+        for item in scores["artifacts"]
+        if item["experiment"] != experiment or item["method"] != method_name
+    ]
     scores["artifacts"].append(
         {
             "slice": SLICE_NAME,
