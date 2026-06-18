@@ -386,6 +386,44 @@ Generate arithmetic expressions with uniformly sampled operands under the same t
 
 </details>
 
+### Iteration 5: gpt-5.5 (designer_stage_2)
+- **Milestone**: `majority` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+- **Jobs**: 18 total (16 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-13 00:08] - secondary_claims
+- Audited the packaged FoNE reproduction with subagents and local validation.
+- Patched `scripts/run.sh` so the submitted job is self-contained instead of resuming from a gitignored checkpoint.
+- Patched the evaluator to fail on missing required artifacts rather than silently omitting formal targets.
+- Patched the optional FoNE linear map to project from the compact Fourier vector `2(m+n)` to the model dimension, matching the paper's described alignment option.
+- Submitting a regeneration job so the saved scores are produced by the corrected packaged code.
+
+### [2026-06-18 19:30] - secondary_claims
+- Re-audited the existing packaged reproduction with parallel subagents.
+- Confirmed the saved scores support the core decimal-addition claim plus subtraction and multiplication secondary claims.
+- Fixed the fresh-run FoNE linear-map input dimension for decimal operands and fixed `scripts/baseline.sh` scoring when no FoNE artifact is requested.
+- Submitting a fresh packaged regeneration job from `scripts/reproduce.sh`.
+
+### [2026-06-18 20:05] - secondary_claims
+- Continuation audit confirmed `method/fone.py` implements the actual FoNE embedding and Fourier digit loss rather than a surrogate.
+- Identified remaining experiment-scope gaps: reduced held-out sizes and no reproduced baseline rows in the formal regeneration script.
+- Updated `scripts/reproduce.sh` to use paper-scale held-out sizes for formal FoNE targets and to train/evaluate a digit-wise decimal-addition baseline.
+
+### [2026-06-18 21:11] - secondary_claims
+- The paper-scale regeneration job timed out during multiplication continuation, but completed decimal addition on 200,000 held-out examples, subtraction on 200,000 held-out examples, multiplication on 100,000 held-out examples, and a same-data digit-wise decimal-addition baseline.
+- Refreshed `scoring/scores.json` from complete artifacts so it no longer reports stale 5,000-example results.
+- Patched `scripts/reproduce.sh` to preserve complete artifacts, verify prediction counts before skipping, pre-score completed artifacts, and resume the interrupted multiplication continuation from its partial checkpoint.
+
+### [2026-06-18 21:29] - majority
+- Completed the interrupted multiplication continuation and refreshed `scoring/scores.json`.
+- Final formal scores reproduce FoNE on all three scored paper experiment groups: decimal addition, subtraction, and multiplication, with 200,000/200,000/100,000 held-out examples respectively.
+- Validation passed with clean method/eval separation and artifact-based scoring. The small digit-wise baseline artifact is diagnostic only and is excluded from formal `scores.json` because it does not match the paper baseline's training budget.
+
+</details>
+
 
 ---
 
