@@ -1,9 +1,7 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
+# This iteration submits the split scoring job.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
-milestone: majority
-notes: "Improvements: added stress-case, target-validity, uniqueness, and coverage metrics to train/test evaluation; completed metric descriptions and neutralized raw test_size ranking. Notes: see DESIGN_NOTES.md."
+notes: "Run evaluate_train.sh and evaluate_test.sh over checkpoint artifacts; populate scores_train.json and scores_test.json."

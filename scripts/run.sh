@@ -1,9 +1,10 @@
 #!/bin/bash
-# Self-contained reproduction job. This starts from source code and procedural
-# data, writes FoNE artifacts for the scored targets, and evaluates them.
+# Post-hoc split evaluation job. Scores all complete method artifacts under
+# checkpoints/ on the visible train slice and held-out test slice.
 
 set -e
 
 cd /home/user
 
-bash scripts/reproduce.sh
+bash scripts/evaluate_train.sh /home/user/checkpoints
+bash scripts/evaluate_test.sh /home/user/checkpoints
