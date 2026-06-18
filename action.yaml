@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: secondary_claims
-notes: "Regenerate FoNE decimal addition, subtraction, and multiplication scores after the fresh-run FoNE linear-map dimension and baseline scoring fixes."
+notes: "Regenerate FoNE scores with paper-scale held-out sets and a scored digit-wise decimal-addition baseline after the fresh-run packaging fixes."
