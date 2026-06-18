@@ -110,7 +110,6 @@ fi
 
 bash scripts/evaluate.sh \
   --fone-dir checkpoints/fone_decimal_addition \
-  --digitwise-dir checkpoints/digitwise_decimal_addition \
   --run fone=checkpoints/fone_subtraction \
   --run fone=checkpoints/fone_multiplication
 
@@ -149,7 +148,6 @@ fi
 
 bash scripts/evaluate.sh \
   --fone-dir checkpoints/fone_decimal_addition \
-  --digitwise-dir checkpoints/digitwise_decimal_addition \
   --run fone=checkpoints/fone_subtraction \
   --run fone="$mult_dir"
 

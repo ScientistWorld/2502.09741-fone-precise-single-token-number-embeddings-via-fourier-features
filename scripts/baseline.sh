@@ -14,6 +14,10 @@ for ((i = 0; i < ${#args[@]}; i++)); do
 done
 
 python baseline/digitwise.py "$@"
+# Baseline-only runs are diagnostics unless they match the paper's training
+# budget. Writing them outside scores.json avoids comparing a small baseline
+# against the paper's much larger baseline row.
 bash scripts/evaluate.sh \
   --fone-dir "" \
-  --digitwise-dir "$output_dir"
+  --digitwise-dir "$output_dir" \
+  --out scoring/diagnostic_scores.json

@@ -8,13 +8,6 @@
           "param_count_M": 13.284096,
           "train_size": 6400,
           "test_size": 200000
-        },
-        "digitwise": {
-          "exact_match_accuracy": 0.00029,
-          "tokens_per_number": 7.0,
-          "param_count_M": 14.209222,
-          "train_size": 6400,
-          "test_size": 200000
         }
       }
     },

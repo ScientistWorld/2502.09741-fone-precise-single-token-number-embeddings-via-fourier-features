@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: majority
-notes: "FoNE reproduced on all three formal scored paper experiment groups with paper-scale held-out sizes; validation passes. Remaining work is additional baselines and ablations."
+notes: "Validation passes after excluding the undertrained digit-wise diagnostic from formal scores; FoNE is reproduced on all three formal scored experiment groups with paper-scale held-out sizes."

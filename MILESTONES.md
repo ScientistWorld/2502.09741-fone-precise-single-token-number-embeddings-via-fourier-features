@@ -30,7 +30,7 @@
 ### [2026-06-18 21:29] - majority
 - Completed the interrupted multiplication continuation and refreshed `scoring/scores.json`.
 - Final formal scores reproduce FoNE on all three scored paper experiment groups: decimal addition, subtraction, and multiplication, with 200,000/200,000/100,000 held-out examples respectively.
-- Validation passed with clean method/eval separation and artifact-based scoring.
+- Validation passed with clean method/eval separation and artifact-based scoring. The small digit-wise baseline artifact is diagnostic only and is excluded from formal `scores.json` because it does not match the paper baseline's training budget.
 
 ## Stop Justification
 - Completed at milestone `majority`. The remaining unreproduced material is mostly additional baselines, ablations, and non-core paper tables.
