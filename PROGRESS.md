@@ -16,6 +16,7 @@
 - Continuation audit confirmed the FoNE algorithm is real, but found the next regeneration script still used reduced held-out sizes and omitted reproduced baseline rows. `scripts/reproduce.sh` now uses paper-scale held-out sizes for the formal FoNE targets and adds a scored digit-wise decimal-addition baseline.
 - The paper-scale regeneration job completed decimal-addition FoNE, decimal digit-wise baseline, subtraction FoNE, and first multiplication FoNE artifacts before hitting the one-hour wall-time limit during multiplication continuation.
 - `scripts/reproduce.sh` is now resume-safe: it skips completed artifacts after checking `best.pt`, `metrics.json`, and prediction counts, pre-scores completed artifacts before the long multiplication continuation, and resumes that continuation from its partial checkpoint when available.
+- The resumed paper-scale multiplication continuation completed and refreshed `scoring/scores.json`; `python validate.py --compare` passes with artifact-based evaluation and clean method/eval separation.
 
 ## Results
 
@@ -38,10 +39,10 @@
 - Paper-scale held-out regeneration partially completed before wall-time kill. FoNE decimal addition reached 0.994205 exact-match accuracy on 200,000 held-out examples using 6,400 training examples and one token per number. The same-data digit-wise decimal baseline reached 0.00029 exact-match accuracy with seven tokens per number.
 - Paper-scale held-out subtraction regeneration reached 0.99955 exact-match accuracy on 200,000 held-out examples using 6,400 training examples and one token per number.
 - The first paper-scale held-out multiplication pass reached 0.88849 exact-match accuracy on 100,000 held-out examples after 12 epochs with the paper's 360,000-example training size and one token per number. The interrupted continuation started from this checkpoint but did not write complete metrics or predictions before the wall-time kill.
+- The resumed paper-scale multiplication continuation completed successfully. FoNE reached 0.95635 exact-match accuracy and 0.991953 digit accuracy on 100,000 held-out examples using the paper's 360,000-example multiplication training size and one token per number. The paper reports 0.9856 exact match for this setting.
 
 ## Remaining
 
-- The immediate next job resumes only the missing multiplication continuation and then refreshes `scoring/scores.json`. The completed decimal addition, digit-wise decimal baseline, subtraction, and first multiplication artifacts are preserved.
 - Higher milestones would require reproducing more paper tables, especially the large-data digit-wise/subword baselines, period ablations, and additional arithmetic operations. The current gym is usable and scores the core claim plus the main additional arithmetic tasks on paper-scale held-out sizes.
 
 ## Issues
@@ -65,6 +66,7 @@
 - A follow-up audit found the compact input width should be `2 * operand_digits` for the scaled decimal representation used by `data/arithmetic.py`; using `2 * (operand_digits + decimal_places)` would fail fresh decimal runs with `--add-linear`. This is fixed before the regeneration job.
 - A continuation audit found that the formal results used reduced held-out test sizes and no reproduced baseline rows. The next job evaluates decimal addition and subtraction on 200,000 held-out examples, multiplication on 100,000 held-out examples, and includes a same-data digit-wise decimal-addition baseline.
 - The paper-scale regeneration job timed out after completing all formal artifacts except the multiplication continuation. This was a wall-time limit, not a training failure: losses were finite and validation accuracy was improving. `scripts/reproduce.sh` no longer deletes completed work and now pre-scores completed artifacts before attempting the continuation.
+- The resumed continuation job completed normally, so the timeout issue is resolved for the final scored artifacts.
 
 ## Deviations from Paper
 
@@ -74,8 +76,7 @@
 - The completed 50,000-example multiplication retry kept the same FoNE algorithm but used fewer training examples than the paper's 360k setting. Its low exact-match result is documented in `scores.json` but is not treated as a reproduced multiplication claim.
 - The next multiplication retry keeps the same FoNE algorithm and uses the paper's 360,000-example training size, with a reduced 5,000-example held-out test set for turnaround rather than the paper's 100,000-example test split.
 - The completed 360,000-example multiplication run uses the paper's training size but a reduced 5,000-example held-out test set for turnaround. The next continuation keeps the same split and resumes from the saved model weights.
-- The final multiplication score uses the paper's 360,000-example training size but a reduced 5,000-example held-out test set for turnaround rather than the paper's 100,000-example held-out test split.
-- The current fallback multiplication score uses the paper's 360,000-example training size and 100,000-example held-out test split, but only the 12-epoch checkpoint because the continuation was interrupted before writing complete metrics.
+- The final multiplication score uses the paper's 360,000-example training size and 100,000-example held-out test split, but a smaller active parameter count because this gym uses a compact task tokenizer rather than a large Llama vocabulary.
 - The previous run used a wider 768-dimensional custom Transformer to approximate the reported parameter count. The next job instead follows the paper's model configuration table; the custom implementation may report fewer parameters because it does not include a large Llama tokenizer vocabulary embedding.
 - The Table 6-shaped custom model reported 14.17M parameters rather than the paper's 37.55M because this compact reproduction uses a task-specific tokenizer with seven symbols instead of a large Llama vocabulary embedding. The next run returns to the wider 37.8M custom model while preserving the paper's decoder-only attention pattern.
 - The `decimal_addition_small` diagnostic is a scaled procedural replacement with four input digits and two decimal places. This changes data scale only; it keeps the paper's number replacement, FoNE embedding addition, hidden-state Fourier digit decoding, and exact-match evaluation. It is not part of the current validated score because `reference.json` only contains the paper's core decimal-addition experiment.

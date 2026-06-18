@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: secondary_claims
-notes: "Resume only the interrupted FoNE multiplication continuation, preserving completed paper-scale artifacts and refreshing scores afterward."
+action: done
+milestone: majority
+notes: "FoNE reproduced on all three formal scored paper experiment groups with paper-scale held-out sizes; validation passes. Remaining work is additional baselines and ablations."

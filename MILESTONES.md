@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: secondary_claims**
+**Current: majority**
 
 ## Progress Log
 
@@ -27,5 +27,10 @@
 - Refreshed `scoring/scores.json` from complete artifacts so it no longer reports stale 5,000-example results.
 - Patched `scripts/reproduce.sh` to preserve complete artifacts, verify prediction counts before skipping, pre-score completed artifacts, and resume the interrupted multiplication continuation from its partial checkpoint.
 
+### [2026-06-18 21:29] - majority
+- Completed the interrupted multiplication continuation and refreshed `scoring/scores.json`.
+- Final formal scores reproduce FoNE on all three scored paper experiment groups: decimal addition, subtraction, and multiplication, with 200,000/200,000/100,000 held-out examples respectively.
+- Validation passed with clean method/eval separation and artifact-based scoring.
+
 ## Stop Justification
-- Not stopped; a continuation job is being submitted to finish the missing multiplication continuation and refresh the final scores.
+- Completed at milestone `majority`. The remaining unreproduced material is mostly additional baselines, ablations, and non-core paper tables.

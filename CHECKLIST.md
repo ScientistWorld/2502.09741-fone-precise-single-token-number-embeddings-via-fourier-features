@@ -38,6 +38,6 @@
 - [x] `core_claim`
 - [x] `core_claim_plus`
 - [x] `secondary_claims`
-- [ ] `majority` - pending fresh paper-scale regeneration and baseline score
+- [x] `majority` - FoNE reproduced across all three formal scored paper experiment groups
 - [ ] `near_complete`
 - [ ] `full`
