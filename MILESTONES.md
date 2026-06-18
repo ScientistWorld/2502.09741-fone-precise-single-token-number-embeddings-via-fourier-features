@@ -33,4 +33,4 @@
 - Validation passed with clean method/eval separation and artifact-based scoring. The small digit-wise baseline artifact is diagnostic only and is excluded from formal `scores.json` because it does not match the paper baseline's training budget.
 
 ## Stop Justification
-- Completed at milestone `majority`. The remaining unreproduced material is mostly additional baselines, ablations, and non-core paper tables.
+- Completed at milestone `majority`.
