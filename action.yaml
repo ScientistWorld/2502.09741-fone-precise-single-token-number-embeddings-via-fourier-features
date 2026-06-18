@@ -1,7 +1,7 @@
-# This iteration submits the split scoring job.
+# Split scoring is complete.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Rerun split scoring after de-duplicating repeated method/experiment artifact provenance."
+notes: "Hash-parity train/test split; 4 train result entries and 4 test result entries across 3 experiments; FoNE train-test exact gaps: decimal -0.00010, multiplication -0.00290, subtraction +0.00014; caveat: artifact-integrity metrics are saturated at 1.0 for current well-formed artifacts."
