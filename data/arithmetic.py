@@ -1,8 +1,8 @@
-"""Procedural arithmetic datasets used by the FoNE reproduction.
+"""Procedural arithmetic datasets used by the reproduction environment.
 
-The paper samples examples of the form ``a+b=`` and scores exact-match
-numeric answers. This module is intentionally method-agnostic: it only
-creates splits and formats labels.
+The benchmark samples examples of the form ``a+b=`` and scores exact-match
+numeric answers. This module is intentionally method-agnostic: it only creates
+splits and formats labels/artifacts.
 """
 
 from __future__ import annotations
@@ -76,11 +76,12 @@ def format_number(value: int, decimal_places: int) -> str:
 
 
 def answer_to_digits(answer: str, answer_digits: int, decimal_places: int) -> list[int]:
-    """Return digits in the paper's Fourier decoding order.
+    """Return digits in a least-significant-first artifact order.
 
-    Algorithm 3 decodes small periods first: fractional digits from least to
-    most significant, followed by integer digits from ones upward. For example,
-    1403.295 is represented as [5, 9, 2, 3, 0, 4, 1].
+    Fractional digits are listed from least to most significant, followed by
+    integer digits from ones upward. For example, 1403.295 is represented as
+    [5, 9, 2, 3, 0, 4, 1]. Models may use this helper to create digit labels,
+    but the evaluator only requires final string predictions.
     """
     clean = answer.lstrip("-")
     if decimal_places == 0:

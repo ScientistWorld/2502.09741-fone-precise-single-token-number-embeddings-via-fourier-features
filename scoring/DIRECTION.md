@@ -4,13 +4,13 @@
 
 The benchmark studies compact numerical representations for neural sequence models on exact arithmetic. The goal is to improve how numbers are embedded, processed, and decoded so that arithmetic can be solved accurately with short numeric sequences.
 
-## Core Contribution
+## Directional Focus
 
-The paper's contribution is a structured numeric embedding and digit-level decoding scheme that preserves decimal numerical information while representing each number compactly. Improvements should stay within this representation-learning problem.
+The benchmark focuses on learned neural systems that keep numeric inputs compact while preserving exact arithmetic behavior. Improvements should address this representation-learning problem rather than bypassing it with external tools.
 
 ## Approach Scope
 
-Scientists may change the numeric embedding basis, period choices, normalization, digit decoding objective, training curriculum, or nearby Transformer components as long as the system remains a learned neural sequence model for direct numeric prediction.
+Scientists may change how numeric values are represented, how training data is scheduled, or how the sequence model processes compact numeric inputs, as long as the system remains a learned neural sequence model for direct numeric prediction.
 
 ## Out of Bounds
 
