@@ -4,4 +4,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh over checkpoint artifacts; populate scores_train.json and scores_test.json."
+notes: "Retry split scoring after fixing evaluator wrappers to accept a positional artifact root."

@@ -6,4 +6,10 @@ set -e
 cd /home/user
 mkdir -p scoring
 
-python eval/train/evaluate.py --out scoring/scores_train.json "$@"
+if [[ $# -gt 0 && "$1" != --* ]]; then
+  artifact_root="$1"
+  shift
+  python eval/train/evaluate.py --artifact-root "$artifact_root" --out scoring/scores_train.json "$@"
+else
+  python eval/train/evaluate.py --out scoring/scores_train.json "$@"
+fi
