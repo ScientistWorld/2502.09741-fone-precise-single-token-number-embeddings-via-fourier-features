@@ -45,4 +45,4 @@
 - Validation passed with clean method/eval separation and artifact-based scoring. The small digit-wise baseline artifact is diagnostic only and is excluded from formal `scores.json` because it does not match the paper baseline's training budget.
 
 ## Stop Justification
-- Completed at milestone `majority`: the packaged gym reproduces the core FoNE claim and the main additional arithmetic FoNE claims with constraint metrics. Remaining paper coverage would require broader baseline and ablation runs rather than fixes to the implemented method or evaluator.
+- Completed at milestone `majority`.
