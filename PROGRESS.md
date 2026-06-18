@@ -68,6 +68,7 @@
 - The paper-scale regeneration job timed out after completing all formal artifacts except the multiplication continuation. This was a wall-time limit, not a training failure: losses were finite and validation accuracy was improving. `scripts/reproduce.sh` no longer deletes completed work and now pre-scores completed artifacts before attempting the continuation.
 - The resumed continuation job completed normally, so the timeout issue is resolved for the final scored artifacts.
 - Validation initially rejected the small digit-wise baseline as a formal `digitwise` score because it was compared to the paper's much larger digit-wise training budget. Formal `scores.json` now includes only comparable FoNE runs; small baseline-only runs write to `scoring/diagnostic_scores.json`.
+- A final continuation audit on 2026-06-18 rechecked method fidelity and evaluation separation. The audit found no method-integrity or evaluator-separation blockers; remaining gaps are broader paper coverage, especially full baseline matrices and ablations.
 
 ## Deviations from Paper
 

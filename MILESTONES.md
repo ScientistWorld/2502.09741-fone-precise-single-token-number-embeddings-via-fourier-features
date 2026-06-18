@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-06-18 22:05] - majority
+- Ran a continuation audit with two parallel subagents plus local validation.
+- Confirmed the implementation still passes `python validate.py --compare`, and `eval/` remains method-agnostic.
+- Confirmed `method/fone.py` implements the FoNE computation used for the scored arithmetic experiments: `[NUM]` replacement, decimal-period Fourier features, embedding addition, and Fourier digit loss/decoding.
+- Scope note: `majority` is claimed for the central FoNE arithmetic result groups now scored on paper-scale held-out slices, not for the full paper baseline matrix or appendix ablations.
+
 ### [2026-06-13 00:08] - secondary_claims
 - Audited the packaged FoNE reproduction with subagents and local validation.
 - Patched `scripts/run.sh` so the submitted job is self-contained instead of resuming from a gitignored checkpoint.
@@ -33,4 +39,4 @@
 - Validation passed with clean method/eval separation and artifact-based scoring. The small digit-wise baseline artifact is diagnostic only and is excluded from formal `scores.json` because it does not match the paper baseline's training budget.
 
 ## Stop Justification
-- Completed at milestone `majority`.
+- Completed at milestone `majority`: the packaged gym reproduces the core FoNE claim and the main additional arithmetic FoNE claims with constraint metrics. Remaining paper coverage would require broader baseline and ablation runs rather than fixes to the implemented method or evaluator.
