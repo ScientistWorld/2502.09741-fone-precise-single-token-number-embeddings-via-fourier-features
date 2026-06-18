@@ -2,29 +2,30 @@
 
 ## Initial Assessment
 
-The workspace started at milestone `majority`, and that claim is justified. The implementation artifacts reproduce the paper's FoNE method on the three formal arithmetic experiment groups: six-digit decimal addition, five-digit subtraction, and three-digit multiplication. Existing validation already passed method/evaluation separation checks.
+The workspace started at milestone `majority`. That milestone remains justified for the current gym scope: the paper's actual method is implemented, the formal scores cover the three central arithmetic experiment groups, and the scored artifacts include the paper's main benefit metric plus resource constraints.
 
 ## Issues Found
 
-- Minor: `scoring/scores.json` omitted several nonzero-coefficient metrics declared in `scoring/reference.json`, even though those metrics could be computed from existing prediction artifacts.
-- Minor: `scripts/evaluate.sh` with no arguments discovered too little before this pass, then after first discovery adjustment could include diagnostic artifacts outside `reference.json`.
-- Minor: `scoring/DIRECTION.md` and comments in `data/arithmetic.py` contained method-specific wording that was too revealing for from-scratch mode.
-- Minor: `scoring/EXPERIMENTS.md` included diagnostic experiments not present in formal `scores.json`.
+None critical.
+
+Minor limitations remain:
+- Formal `scores.json` contains reproduced results for the proposed method only, not the full digit-wise, subword, xVal, pretrained-model, or ablation matrix.
+- The implementation is scoped to arithmetic prompts with numeric answers, which is sufficient for the scored experiments but not every general sequence-generation scenario discussed in the paper.
+- Train/test split scoring is a deterministic artifact slice over existing prediction files, not a separate inference run; this is lightweight and reusable, but it mainly detects artifact-level gaming rather than full retraining overfit.
 
 ## Fixes Applied
 
-- Extended `eval/evaluate_predictions.py` to compute formal exact match, answer-character accuracy, operation-stress accuracy, target validity, unique prompt fraction, split coverage, token count, parameter count, train size, and test size from saved JSONL artifacts.
-- Updated evaluator discovery so standalone `bash scripts/evaluate.sh` scores complete artifacts only for experiments defined in `scoring/reference.json`; explicit `METHOD=PATH` scoring still works.
-- Regenerated `scoring/scores.json` from existing artifacts, without retraining.
-- Removed method-specific wording from `scoring/DIRECTION.md` and `data/arithmetic.py` comments.
-- Trimmed `scoring/EXPERIMENTS.md` to exactly the three formal scored experiments.
-- Removed a generated root `__pycache__/` directory.
+- Re-ran `python validate.py --compare`; all scoring and structural checks passed.
+- Re-ran `scripts/evaluate.sh` to confirm standalone artifact scoring reproduces the formal experiment set.
+- Re-ran `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` into `tmp/` to confirm train/test scripts are independently wired, method keys match, and slice metadata is present.
+- Spot-checked method-agnostic documentation, reference values, scoring coefficients, download portability, gitignored generated files, and absence of committed `shared/` references.
+- Updated this verification report and the milestone log; no code or scored artifact changes were needed.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. Improve-mode agents can build on the existing method and artifacts; from-scratch agents can use the method-agnostic problem, data, and evaluation files without being handed the paper's algorithm. Scoring now includes both benefit and constraint metrics and reads method outputs rather than rerunning the method.
+The workspace is ready to serve as a research gym. Improve-mode agents can build on the existing method and artifacts. From-scratch agents can use the problem definition, procedural data generator, evaluation scripts, constraints, and direction documents without being given the paper's implementation details.
 
 - Milestone: majority
 - Ready for gym use: yes
 - Confidence: high
-- Key limitation: Formal reproduced results cover the main arithmetic experiment groups, but not every ablation or baseline table in the paper.
+- Key limitation: Formal coverage focuses on the main arithmetic result groups and does not include the full baseline and ablation matrix.
