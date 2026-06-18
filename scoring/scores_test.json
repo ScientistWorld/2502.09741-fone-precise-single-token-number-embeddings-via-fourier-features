@@ -8,12 +8,6 @@
     {
       "slice": "test",
       "experiment": "decimal_addition_core",
-      "method": "digitwise",
-      "run_dir": "/home/user/checkpoints/digitwise_decimal_addition"
-    },
-    {
-      "slice": "test",
-      "experiment": "decimal_addition_core",
       "method": "fone",
       "run_dir": "/home/user/checkpoints/fone_decimal_addition"
     },
@@ -33,18 +27,6 @@
   "experiments": {
     "decimal_addition_core": {
       "results": {
-        "digitwise": {
-          "exact_match_accuracy": 0.000309705779509466,
-          "answer_character_accuracy": 0.5208487402012321,
-          "operation_stress_accuracy": 0.00031839610529667327,
-          "target_validity_rate": 1.0,
-          "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 1.0,
-          "tokens_per_number": 7.0,
-          "param_count_M": 14.209222,
-          "train_size": 6400,
-          "test_size": 100095
-        },
         "fone": {
           "exact_match_accuracy": 0.9941570200802409,
           "answer_character_accuracy": 0.9982991312752911,

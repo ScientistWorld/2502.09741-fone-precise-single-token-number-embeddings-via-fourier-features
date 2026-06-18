@@ -217,6 +217,28 @@ def reference_experiments(path: Path) -> set[str]:
     return set(experiments) if isinstance(experiments, dict) else set()
 
 
+def reference_method_pairs(path: Path) -> set[tuple[str, str]]:
+    if not path.is_file():
+        return set()
+    data = read_json(path)
+    pairs = set()
+    for experiment, body in data.get("experiments", {}).items():
+        for method_name in body.get("results", {}):
+            pairs.add((experiment, method_name))
+    return pairs
+
+
+def formal_score_pairs(path: Path) -> set[tuple[str, str]]:
+    if not path.is_file():
+        return set()
+    data = read_json(path)
+    pairs = set()
+    for experiment, body in data.get("experiments", {}).items():
+        for method_name in body.get("results", {}):
+            pairs.add((experiment, method_name))
+    return pairs
+
+
 def add_run(
     scores: dict,
     method_name: str,
@@ -264,7 +286,11 @@ def add_named_run(scores: dict, spec: str, allowed_experiments: set[str]) -> Non
     add_run(scores, method_name, run_dir, allowed_experiments)
 
 
-def discover_run_specs(root: Path) -> list[tuple[str, str]]:
+def discover_run_specs(
+    root: Path,
+    reference_pairs: set[tuple[str, str]],
+    formal_pairs: set[tuple[str, str]],
+) -> list[tuple[str, str]]:
     candidates = []
     if complete_run_dir(root):
         candidates.append(root)
@@ -275,6 +301,9 @@ def discover_run_specs(root: Path) -> list[tuple[str, str]]:
     for path in candidates:
         metrics = read_json(path / "metrics.json")
         method_name = str(metrics.get("method") or path.name)
+        experiment = EXPERIMENT_BY_TASK.get(metrics["task"], metrics["task"])
+        if formal_pairs and (experiment, method_name) in reference_pairs and (experiment, method_name) not in formal_pairs:
+            continue
         specs.append((method_name, str(path)))
     return specs
 
@@ -291,10 +320,14 @@ def main() -> None:
     )
     parser.add_argument("--artifact-root", default="checkpoints")
     parser.add_argument("--reference", default="scoring/reference.json")
+    parser.add_argument("--formal-scores", default="scoring/scores.json")
     parser.add_argument("--out", default="scoring/scores_train.json")
     args = parser.parse_args()
 
-    allowed_experiments = reference_experiments(Path(args.reference))
+    reference_path = Path(args.reference)
+    allowed_experiments = reference_experiments(reference_path)
+    reference_pairs = reference_method_pairs(reference_path)
+    formal_pairs = formal_score_pairs(Path(args.formal_scores))
     scores = {
         "slice": SLICE_NAME,
         "split": {
@@ -314,7 +347,7 @@ def main() -> None:
         for run_spec in args.run:
             add_named_run(scores, run_spec, allowed_experiments)
     else:
-        for method_name, run_dir in discover_run_specs(Path(args.artifact_root)):
+        for method_name, run_dir in discover_run_specs(Path(args.artifact_root), reference_pairs, formal_pairs):
             add_run(scores, method_name, run_dir, allowed_experiments)
 
     out_path = Path(args.out)
