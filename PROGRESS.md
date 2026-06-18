@@ -12,6 +12,7 @@
 - Follow-up audit confirmed `method/` implements the paper's actual FoNE algorithm rather than a surrogate. The evaluator remains method-agnostic and reads saved artifacts.
 - The scratch Llama-style FoNE backend reproduces the paper's six-digit decimal-addition core result.
 - Final packaging audit fixed three issues before resubmission: `scripts/run.sh` is self-contained, `eval/` fails on missing required artifacts, and the optional FoNE linear map now projects from compact Fourier features to the model dimension as described in the paper.
+- Follow-up packaging audit found and fixed two fresh-run issues: the learned FoNE input map now uses the compact operand Fourier width, and `scripts/baseline.sh` can score a baseline-only run without requiring nonexistent FoNE artifacts.
 
 ## Results
 
@@ -35,7 +36,7 @@
 ## Remaining
 
 - Higher milestones would require reproducing more paper tables, especially the large-data digit-wise/subword baselines, period ablations, additional arithmetic operations, and the full 100k/200k held-out test sizes. The current gym is usable and scores the core claim plus the main additional arithmetic tasks.
-- A regeneration job is pending to refresh scored artifacts after the final FoNE linear-map packaging fix.
+- A regeneration job is pending to refresh scored artifacts after the fresh-run FoNE linear-map dimension and baseline scoring fixes.
 
 ## Issues
 
@@ -55,6 +56,7 @@
 - The 360,000-example multiplication curve was still improving at the final epoch, with validation exact match rising from 0.772 at epoch 10 to 0.8642 at epoch 12. `method/fone.py` now supports `--resume-from` so the next job can continue this checkpoint rather than restart.
 - Continuing the 360,000-example multiplication checkpoint improved test exact match from 0.8628 to 0.9546. Validation exact match plateaued at 0.9574 over the last two continuation epochs, so additional small continuations are less likely to change the milestone meaningfully.
 - A final audit found the `--add-linear` FoNE alignment was implemented as a padded `d_model -> d_model` map instead of the paper's compact `2(m+n) -> d_model` map. This is fixed, and the next job regenerates scores from the corrected code.
+- A follow-up audit found the compact input width should be `2 * operand_digits` for the scaled decimal representation used by `data/arithmetic.py`; using `2 * (operand_digits + decimal_places)` would fail fresh decimal runs with `--add-linear`. This is fixed before the regeneration job.
 
 ## Deviations from Paper
 

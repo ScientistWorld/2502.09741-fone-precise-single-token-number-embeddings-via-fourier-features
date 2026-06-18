@@ -15,5 +15,5 @@ done
 
 python baseline/digitwise.py "$@"
 bash scripts/evaluate.sh \
-  --fone-dir checkpoints/not_present \
+  --fone-dir "" \
   --digitwise-dir "$output_dir"

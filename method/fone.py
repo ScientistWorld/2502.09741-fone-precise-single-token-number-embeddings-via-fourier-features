@@ -188,7 +188,7 @@ class FoNETransformer(nn.Module):
         self.d_model = d_model
         self.backbone = backbone
         self.pad_id = pad_id
-        self.fone_dim = 2 * (input_digits + decimal_places)
+        self.fone_dim = 2 * input_digits
         self.fone_linear = nn.Linear(self.fone_dim, d_model) if add_linear else None
         self.norm = RMSNorm(d_model)
         if backbone == "custom":
