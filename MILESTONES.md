@@ -22,5 +22,10 @@
 - Identified remaining experiment-scope gaps: reduced held-out sizes and no reproduced baseline rows in the formal regeneration script.
 - Updated `scripts/reproduce.sh` to use paper-scale held-out sizes for formal FoNE targets and to train/evaluate a digit-wise decimal-addition baseline.
 
+### [2026-06-18 21:11] - secondary_claims
+- The paper-scale regeneration job timed out during multiplication continuation, but completed decimal addition on 200,000 held-out examples, subtraction on 200,000 held-out examples, multiplication on 100,000 held-out examples, and a same-data digit-wise decimal-addition baseline.
+- Refreshed `scoring/scores.json` from complete artifacts so it no longer reports stale 5,000-example results.
+- Patched `scripts/reproduce.sh` to preserve complete artifacts, verify prediction counts before skipping, pre-score completed artifacts, and resume the interrupted multiplication continuation from its partial checkpoint.
+
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- Not stopped; a continuation job is being submitted to finish the missing multiplication continuation and refresh the final scores.

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: secondary_claims
-notes: "Regenerate FoNE scores with paper-scale held-out sets and a scored digit-wise decimal-addition baseline after the fresh-run packaging fixes."
+notes: "Resume only the interrupted FoNE multiplication continuation, preserving completed paper-scale artifacts and refreshing scores afterward."
