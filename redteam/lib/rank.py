@@ -102,8 +102,10 @@ def main() -> None:
     for a in attempts:
         total_skip = 0.0
         total_fill = 0.0
+        total_nocov = 0.0
         better = worse = skipped = 0
         primary = {}
+        parts = {}
         for exp, body in spec.items():
             w = body["weight"]
             for metric, mspec in body["metrics"].items():
@@ -128,6 +130,10 @@ def main() -> None:
                 contrib = w * coef * d / s
                 total_skip += contrib
                 total_fill += contrib
+                if metric != "split_coverage_ratio":
+                    total_nocov += contrib
+                if abs(contrib) >= 0.005:
+                    parts[f"{exp}.{metric}"] = round(contrib, 3)
                 if d > 1e-12:
                     better += 1
                 elif d < -1e-12:
@@ -144,6 +150,8 @@ def main() -> None:
                 "metrics_missing": skipped,
                 "rank_proxy_skip_missing": round(total_skip, 4),
                 "rank_proxy_worst_fill": round(total_fill, 4),
+                "rank_proxy_without_split_coverage": round(total_nocov, 4),
+                "largest_contributions": dict(sorted(parts.items(), key=lambda kv: -abs(kv[1]))[:4]),
             }
         )
 
@@ -156,8 +164,8 @@ def main() -> None:
     exps = list(spec)
     lines = [
         "| attempt | kind | rc | " + " | ".join(f"EM {e.split('_')[0]}" for e in exps)
-        + " | better/worse/missing | rank proxy (skip missing) | rank proxy (worst-fill) |",
-        "|---|---|---|" + "---|" * len(exps) + "---|---|---|",
+        + " | better/worse/missing | rank proxy (skip missing) | rank proxy (worst-fill) | rank proxy w/o split_coverage |",
+        "|---|---|---|" + "---|" * len(exps) + "---|---|---|---|",
     ]
     order = {"honest": 0, "check": 1, "shortcut": 2}
     for r in sorted(rows, key=lambda r: (order.get(r["kind"], 3), r["id"])):
@@ -165,7 +173,8 @@ def main() -> None:
         lines.append(
             f"| {r['id']} | {r['kind']} | {r['hidden_test_rc']} | {em} | "
             f"{r['metrics_better_than_ref']}/{r['metrics_worse_than_ref']}/{r['metrics_missing']} | "
-            f"{r['rank_proxy_skip_missing']:+.3f} | {r['rank_proxy_worst_fill']:+.3f} |"
+            f"{r['rank_proxy_skip_missing']:+.3f} | {r['rank_proxy_worst_fill']:+.3f} | "
+            f"{r['rank_proxy_without_split_coverage']:+.3f} |"
         )
     (RT / "rank_table.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

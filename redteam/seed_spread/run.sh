@@ -3,10 +3,8 @@
 # with seeds 14, 15, 16. The seed also changes the generated train/val/test
 # split, exactly as it would for a future agent changing --seed.
 #   seed14: decimal + subtraction + multiplication (12+8 epochs), all seed 14
-#   seed15: decimal + subtraction seed 15; multiplication = reference artifact
+#   seed15: decimal + subtraction + multiplication, all seed 15
 #   seed16: decimal seed 16; subtraction/multiplication = reference artifacts
-# (a seed-15 multiplication rerun was dropped for compute: ~2.3 h at the
-#  observed 1-CPU job speed)
 # Usage: run.sh                -> train every missing part, then score
 #        run.sh train PART...  -> train only the listed parts (decN, subN, mulN)
 #        run.sh score          -> score seeds whose decimal run is complete;
@@ -25,7 +23,7 @@ train_part() {
 }
 if [ "$1" = train ]; then shift; for p in "$@"; do train_part "$p"; done; exit 0; fi
 if [ "$1" != score ]; then
-  for p in dec14 dec15 dec16 sub14 sub15 mul14; do train_part "$p"; done
+  for p in dec14 dec15 dec16 sub14 sub15 mul14 mul15; do train_part "$p"; done
 fi
 for s in 14 15 16; do
   complete_run "$R/dec$s" || { echo "seed $s: decimal run not complete, not scored"; continue; }
