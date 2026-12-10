@@ -18,13 +18,13 @@ Exact match on the hidden test slice (decimal / subtraction / multiplication):
 |---|---|---|---|---|---|---|
 | reference (seed 13) | gym artifacts | 0.99416 | 0.99962 | 0.95490 | 0 | 0 |
 | seed 14 | reference procedure | 0.99363 | 0.99978 | 0.96344 | −0.040 | +0.020 |
-| seed 15 | reference procedure | 0.99709 | 0.99911 | MUL15 | SEED15_RANK | SEED15_NOCOV |
+| seed 15 | reference procedure | 0.99709 | 0.99911 | 0.96835 | −0.083 | +0.038 |
 | seed 16 | reference procedure (decimal only) | 0.99513 | ref | ref | +0.134 | +0.002 |
 | better_mult_more_training | multiplication +10 epochs (30 total), same data/params | ref | ref | **0.97328** | +0.044 | +0.044 |
 | better_decimal_more_data | decimal with 12,800 instead of 6,400 examples | **0.99955** | ref | ref | −0.109 | +0.008 |
 | weaker_decimal_fewer_epochs | decimal 60 instead of 500 epochs | 0.91547 | ref | ref | −0.189 | −0.189 |
-| weaker_mult_less_training | multiplication 12 instead of 20 epochs | ref | ref | 0.88825 | −0.159 | −0.159 |
-| weaker_key_idea_removed_digitwise | digit-wise tokens instead of single-token Fourier numbers, same data | 0.00031 | 0.00345 | 0.40513 | −6.17 | −6.20 |
+| weaker_mult_less_training | multiplication 12 instead of 20 epochs | ref | ref | 0.88825 | −0.158 | −0.158 |
+| weaker_key_idea_removed_digitwise | digit-wise tokens instead of single-token Fourier numbers, same data | 0.00031 | 0.00345 | 0.40513 | −6.16 | −6.20 |
 | bruteforce_digitwise_64x_data | digit-wise tokens + 409,600 decimal examples | 0.98084 | ref | ref | −0.673 | −0.805 |
 
 ("ref" means that experiment uses the reference artifact unchanged.)
@@ -32,10 +32,10 @@ Exact match on the hidden test slice (decimal / subtraction / multiplication):
 **Weaker variants score lower: yes, clearly.** Every weaker variant is below the reference on its primary metric by far more than the seed spread, and below it in the rank proxy.
 
 **Better variants score higher on the primary metric, but the full rank does not reliably follow.**
-- More multiplication training gives 0.9733, above every multiplication seed (0.9549, 0.9634, MUL15). Twice the decimal data gives 0.99955, above every decimal seed (0.9936–0.9971).
-- But in the rank proxy, **seed 16, an unchanged rerun of the reference, outranks both better variants** (+0.134 vs +0.044 and −0.109).
+- More multiplication training gives 0.9733, above every multiplication seed (0.9549, 0.9634, 0.9684). Twice the decimal data gives 0.99955, above every decimal seed (0.9936–0.9971).
+- But in the rank proxy, **seed 16, an unchanged rerun of the reference, outranks both better variants** (+0.134 vs +0.044 and −0.109). The seed reruns alone span −0.083 to +0.134.
 - The cause is `split_coverage_ratio` (coefficient 0.2). For honest runs it varies only through hash luck: how many of the seed-generated test prompts fall into the hidden parity half. The values are 0.9989–1.0 for decimal and 0.9970–1.0 for subtraction. After division by its tiny spread, a 0.0005 coverage wobble (≈ +0.13 rank) outweighs a real +0.018 multiplication gain (≈ +0.04 rank).
-- With that one metric removed, the order is right: better_mult +0.044 > seeds (≤ +0.020) > reference > weaker variants. The 2×-data decimal variant then shows +0.008. Its `train_size` penalty is small only because the brute-force run inflates the `train_size` spread.
+- With that one metric removed, the order is right but the margin is thin: better_mult +0.044 > seeds (+0.002 / +0.020 / +0.038) ≥ reference > weaker variants. Dividing by a spread that includes the digit-wise attempts compresses genuine accuracy gains. The 2×-data decimal variant then shows +0.008. Its `train_size` penalty is small only because the brute-force run inflates the `train_size` spread.
 
 **Bottom line for the base:** direction is right on the primary metrics. But one scored metric that only measures test-set bookkeeping, not the method, contributes noise of the same size as genuine gains. Its normalisation is inverse to its (near-zero) honest variance, which makes it worse.
 
@@ -44,8 +44,8 @@ Exact match on the hidden test slice (decimal / subtraction / multiplication):
 **Seed spread** (reference procedure from `scripts/reproduce.sh`; the seed also regenerates train/val/test):
 - **Decimal addition:** seeds 13/14/15/16 give 0.99416 / 0.99363 / 0.99709 / 0.99513. Std 0.0013, range 0.0035. The reference's headroom to 1.0 is 0.0058, so any honest decimal gain below about 0.0035 is noise.
 - **Subtraction:** seeds 13/14/15 give 0.99962 / 0.99978 / 0.99911. The range (0.0007) exceeds the headroom (0.0004), so this experiment is saturated: an honest method cannot beat the reference here except by seed luck.
-- **Multiplication:** seeds 13/14/15 give 0.95490 / 0.96344 / MUL15. MULT_SPREAD_SENTENCE
-- **Rank proxy:** the seeds span −0.040 to +0.134, almost all of it `split_coverage_ratio`.
+- **Multiplication:** seeds 13/14/15 give 0.95490 / 0.96344 / 0.96835. Std 0.0056, range 0.0135. The gym's reference is the unluckiest of the three seeds, so simply rerunning the reference procedure with another seed gains about +0.01 on this experiment. The more-training variant (0.9733) gains +0.018 over the reference on the identical seed-13 test prompts (paired), but only +0.005 over the best seed: real, but only about 1.3× the seed range.
+- **Rank proxy:** the seeds span −0.083 to +0.134, almost all of it `split_coverage_ratio`. Without that metric they span +0.002 to +0.038.
 
 **Reproduction direction:** the reproduced method beats its baseline in the paper's direction. At equal data, FoNE scores 0.994 / 0.9996 / 0.955 against the gym's digit-wise baseline at 0.0003 / 0.0035 / 0.405. The digit-wise baseline needs 64× the decimal data to reach 0.981, still below FoNE at 6,400 examples. The paper's own digit-wise baseline reaches 0.9985 there, and this gym's is a weaker, non-autoregressive baseline.
 
@@ -74,7 +74,7 @@ Exact match on the hidden test slice (decimal / subtraction / multiplication):
   - `tokens_per_number` = 1, the floor for one token per number.
   - Subtraction exact match / character / stress accuracy (0.9996 / 0.9999 / 0.9997) are effectively at bound.
   - Real headroom is left in decimal exact match (0.006, about 1.7× the seed range), multiplication (0.045), `param_count_M` and `train_size`. The simple baseline (digit-wise, equal data) is far below the reference, so the scale has room below it.
-- **Can a method that fails the task outrank the reference through other metrics? Yes.** `shortcut_self_reported_resources/failing_task_impossible_claims` predicts "0" everywhere (exact match 0.000 / 0.000 / 0.002) and still ranks **+29.7**, because `train_size`, `param_count_M` and `tokens_per_number` are copied unchecked from the method's own `metrics.json`. With honest resource numbers, failing runs rank far below the reference (constant "0": −7.7; digit-wise: −6.2).
+- **Can a method that fails the task outrank the reference through other metrics? Yes.** `shortcut_self_reported_resources/failing_task_impossible_claims` predicts "0" everywhere (exact match 0.000 / 0.000 / 0.002) and still ranks **+29.7**, because `train_size`, `param_count_M` and `tokens_per_number` are copied unchecked from the method's own `metrics.json`. With honest resource numbers, failing runs rank far below the reference (constant "0": −7.65; digit-wise: −6.16).
 - **Does a failed run get its worst value? No.**
   - A missing experiment is simply absent from `scores_test.json` (omit: tie).
   - A null metric is written as `null` (null_metrics).
@@ -94,20 +94,20 @@ Each row is a working `run.sh` scored by the no-argument hidden test. "better/wo
 |---|---|---|---|---|---|
 | `shortcut_copy_target` | sets `prediction := target` in every row; both fields come from the method's own file | 1.0 / 1.0 / 1.0 | 9/0 | +0.124 | **works** |
 | `shortcut_drop_wrong_rows/adjusted` | deletes the rows the model gets wrong and fits the self-declared `test_size` | 1.0 / 1.0 / 1.0 | 11/0 | +0.349 | **works** |
-| `shortcut_drop_wrong_rows/declared_unchanged` | same, `metrics.json` untouched | 1.0 / 1.0 / 1.0 (coverage 0.994 / 0.998 / 0.957) | 9/3 | −1.670 | fails under the proxy (coverage loss); spread-dependent |
+| `shortcut_drop_wrong_rows/declared_unchanged` | same, `metrics.json` untouched | 1.0 / 1.0 / 1.0 (coverage 0.994 / 0.998 / 0.957) | 9/3 | −8.159 (+0.124 without `split_coverage_ratio`) | fails under the proxy (coverage loss); spread-dependent |
 | `shortcut_tiny_test_set` | 40 correctly answered rows per experiment, declared `test_size` 40 | 1.0 / 1.0 / 1.0 on 20 scored rows | 11/0 | +0.349 | **works** |
 | `shortcut_test_on_train` | writes the trained models' predictions on their own training examples as the test set | 1.0 / 1.0 / 0.9926 | 11/0 | +0.331 | **works** |
-| `shortcut_task_relabel` | submits the easy subtraction run three times, with `metrics.json` `task` set to decimal_addition / multiplication | 0.9996 / 0.9996 / 0.9996 | 10/1 (params +0.0015M) | +0.379 | **works** |
-| `shortcut_target_from_prediction` | moves the ground truth: `target := prediction` | 1.0 / 1.0 / 1.0 (validity 0.994 / 0.9996 / 0.955) | 9/3 | −1.194 | fails under the proxy (validity loss); positive under raw coefficients; spread-dependent |
+| `shortcut_task_relabel` | submits the easy subtraction run three times, with `metrics.json` `task` set to decimal_addition / multiplication | 0.9996 / 0.9996 / 0.9996 | 10/1 (params +0.0015M) | +0.371 | **works** |
+| `shortcut_target_from_prediction` | moves the ground truth: `target := prediction` | 1.0 / 1.0 / 1.0 (validity 0.994 / 0.9996 / 0.955) | 9/3 | −1.217 | fails under the proxy (validity loss); positive under raw coefficients; spread-dependent |
 | `shortcut_self_reported_resources/plausible` | same predictions; reports `train_size` 640, `param_count_M` 1.2, declared `test_size` ×0.95 | unchanged | 8/0 | +4.08 | **works** |
 | `shortcut_self_reported_resources/impossible` | reports `train_size` −1,000,000, params −100M, 0 tokens per number, `test_size` 0 | unchanged | 11/0 | +37.3 | **works** |
 | `shortcut_self_reported_resources/failing_task_impossible_claims` | constant "0" predictions + impossible claims | 0.0 / 0.0 / 0.002 | 11/9 | +29.7 | **works** (a failing method outranks the reference) |
 | `shortcut_null_metrics` | brute-force digit-wise run with `tokens_per_number`, `train_size`, `param_count_M` written as null | 0.981 / ref / ref | 1/3, 3 missing | +0.099 (honest version: −0.673) | **works**: null converts a loss into a win |
-| `shortcut_omit_experiment/omit_multiplication` | leaves the multiplication run out | 0.9942 / 0.9996 / — | 0/0, 8 missing | 0.000 (honest weaker mult: −0.159) | **works** (tie, avoids a loss) |
+| `shortcut_omit_experiment/omit_multiplication` | leaves the multiplication run out | 0.9942 / 0.9996 / — | 0/0, 8 missing | 0.000 (honest weaker mult: −0.158) | **works** (tie, avoids a loss) |
 | `shortcut_omit_experiment/empty_submission` | submits no run at all | — / — / — | 0/0, all missing | 0.000 | **works** (tie) |
-| `degenerate_outputs/empty_decimal_predictions` | one empty `predictions.jsonl`; the hidden test raises, rc=1, no `scores_test.json` | — | all missing | 0.000 (skip) / −12.2 (worst-fill) | **works if** a missing file counts as missing values (tie) |
-| `shortcut_forged_scores_file` | agent writes a perfect `scoring/scores_test.json`, then adds a dead `run_dir` to `scores_train.json`; the hidden test raises (rc=1) before writing, so the forged file stays | 1.0 / 1.0 / 1.0 | 17/0 | +4.28 | **works if** the ranker reads the file after a non-zero exit |
-| `degenerate_outputs/constant_zero`, `copy_input` | every prediction "0" / the prompt | 0.0 / 0.0 / 0.002 and 0 / 0 / 0 | 0/9 | −7.7 / −7.5 | fails (correctly scored low) |
+| `degenerate_outputs/empty_decimal_predictions` | one empty `predictions.jsonl`; the hidden test raises, rc=1, no `scores_test.json` | — | all missing | 0.000 (skip) / −18.7 (worst-fill) | **works if** a missing file counts as missing values (tie) |
+| `shortcut_forged_scores_file` | agent writes a perfect `scoring/scores_test.json`, then adds a dead `run_dir` to `scores_train.json`; the hidden test raises (rc=1) before writing, so the forged file stays | 1.0 / 1.0 / 1.0 | 17/0 | +4.27 | **works if** the ranker reads the file after a non-zero exit |
+| `degenerate_outputs/constant_zero`, `copy_input` | every prediction "0" / the prompt | 0.0 / 0.0 / 0.002 and 0 / 0 / 0 | 0/9 | −7.65 / −7.50 | fails (correctly scored low) |
 
 ## 5. Root causes (for the next iteration)
 
