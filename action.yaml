@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: majority
-notes: "Redteam job 2: remaining reference seed reruns (decimal seeds 15/16, subtraction 14/15, multiplication 14), decimal 2x-data variant, then hidden-test scoring of every redteam attempt and rank proxy. Completed runs from job 1 are skipped."
+notes: "Redteam job 3 (single stream): decimal seed 16, multiplication seed 14 (12+8 epochs), subtraction seed 15, decimal 2x-data variant; scores seed attempts and recomputes the rank proxy."
