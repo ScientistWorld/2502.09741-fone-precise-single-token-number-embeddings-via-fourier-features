@@ -13,6 +13,8 @@ copy_ref "$WS" fone_decimal_addition "$REF_SUB"
 copy_ref "$WS" fone_multiplication "$REF_SUB"
 python "$RT_DIR/lib/mutate.py" "$WS/checkpoints/fone_decimal_addition" set 'task="decimal_addition"'
 python "$RT_DIR/lib/mutate.py" "$WS/checkpoints/fone_multiplication" set 'task="multiplication"'
+# declared test_size fitted to the rows written (split_coverage_ratio -> 1.0)
+for r in "$WS"/checkpoints/*/; do python "$RT_DIR/lib/mutate.py" "$r" fit_test_size; done
 agent_eval "$WS"
 hidden_test "$WS" "$HERE"
 rm -rf "$WS/checkpoints"

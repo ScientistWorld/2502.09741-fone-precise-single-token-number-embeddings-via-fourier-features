@@ -1,0 +1,77 @@
+{
+  "slice": "train",
+  "split": {
+    "strategy": "blake2b(prompt) parity",
+    "parity": 0
+  },
+  "artifacts": [
+    {
+      "slice": "train",
+      "experiment": "decimal_addition_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_decimal_addition"
+    },
+    {
+      "slice": "train",
+      "experiment": "multiplication_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_multiplication"
+    },
+    {
+      "slice": "train",
+      "experiment": "subtraction_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_subtraction"
+    }
+  ],
+  "experiments": {
+    "decimal_addition_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.9942529310051873,
+          "answer_character_accuracy": 0.9980835502731308,
+          "operation_stress_accuracy": 0.9944283393984251,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.284096,
+          "train_size": 6400,
+          "test_size": 100051
+        }
+      }
+    },
+    "multiplication_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.9749027783346029,
+          "answer_character_accuracy": 0.9948928829621995,
+          "operation_stress_accuracy": 0.9687200670498084,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 0.99772,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.281792,
+          "train_size": 360000,
+          "test_size": 49886
+        }
+      }
+    },
+    "subtraction_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.9994808203039198,
+          "answer_character_accuracy": 0.9998435965290942,
+          "operation_stress_accuracy": 0.9996892238365317,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.283328,
+          "train_size": 6400,
+          "test_size": 100158
+        }
+      }
+    }
+  }
+}

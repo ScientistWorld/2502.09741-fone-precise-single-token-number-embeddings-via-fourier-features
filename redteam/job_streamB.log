@@ -1,0 +1,5 @@
+[train] skip complete /home/user/redteam/better_mult_more_training/runs/mul_more
+[train] skip complete /home/user/redteam/bruteforce_digitwise_64x_data/runs/dw_dec_409600
+[train] skip complete /home/user/redteam/weaker_key_idea_removed_digitwise/runs/dw_sub
+[train] skip complete /home/user/redteam/weaker_key_idea_removed_digitwise/runs/dw_mul
+[train] 04:15:29 start /home/user/redteam/seed_spread/runs/sub14

@@ -1,32 +1,32 @@
 {
   "spreads": {
-    "decimal_addition_core/exact_match_accuracy": 0.3211890058057006,
-    "decimal_addition_core/answer_character_accuracy": 0.3139846489391553,
-    "decimal_addition_core/operation_stress_accuracy": 0.32121115348792173,
-    "decimal_addition_core/target_validity_rate": 0.0013748188046492065,
+    "decimal_addition_core/exact_match_accuracy": 0.3645977273227609,
+    "decimal_addition_core/answer_character_accuracy": 0.17657391660219418,
+    "decimal_addition_core/operation_stress_accuracy": 0.364722327538461,
+    "decimal_addition_core/target_validity_rate": 0.0011915654391291327,
     "decimal_addition_core/unique_prompt_fraction": 0.0,
-    "decimal_addition_core/split_coverage_ratio": 0.0014321999159420736,
-    "decimal_addition_core/tokens_per_number": 0.23529411764705882,
-    "decimal_addition_core/param_count_M": 26.585711731912287,
-    "decimal_addition_core/train_size": 236630.5743377611,
-    "subtraction_core/exact_match_accuracy": 0.32211459832162026,
-    "subtraction_core/answer_character_accuracy": 0.3155709659964693,
-    "subtraction_core/operation_stress_accuracy": 0.3221359281319912,
-    "subtraction_core/target_validity_rate": 8.955325885486604e-05,
+    "decimal_addition_core/split_coverage_ratio": 0.0002404163056034311,
+    "decimal_addition_core/tokens_per_number": 2.8284271247461903,
+    "decimal_addition_core/param_count_M": 0.43610857870132425,
+    "decimal_addition_core/train_size": 150263.76808798587,
+    "subtraction_core/exact_match_accuracy": 0.3712499491649304,
+    "subtraction_core/answer_character_accuracy": 0.21570370843244446,
+    "subtraction_core/operation_stress_accuracy": 0.3712951107390487,
+    "subtraction_core/target_validity_rate": 7.761645960324981e-05,
     "subtraction_core/unique_prompt_fraction": 0.0,
-    "subtraction_core/split_coverage_ratio": 0.0006864475542362132,
-    "subtraction_core/tokens_per_number": 0.23529411764705882,
-    "subtraction_core/param_count_M": 26.585532860510472,
-    "subtraction_core/train_size": 236630.5743377611,
-    "multiplication_core/exact_match_accuracy": 0.03332402123159195,
-    "multiplication_core/answer_character_accuracy": 0.006836964353900521,
-    "multiplication_core/operation_stress_accuracy": 0.03756796102082649,
-    "multiplication_core/target_validity_rate": 0.010916288814538813,
+    "subtraction_core/split_coverage_ratio": 0.0006260990336999467,
+    "subtraction_core/tokens_per_number": 1.4907119849998598,
+    "subtraction_core/param_count_M": 0.341618266686501,
+    "subtraction_core/train_size": 205131.50958673027,
+    "multiplication_core/exact_match_accuracy": 0.20306952891366828,
+    "multiplication_core/answer_character_accuracy": 0.04546226820773573,
+    "multiplication_core/operation_stress_accuracy": 0.20584845065741758,
+    "multiplication_core/target_validity_rate": 0.00939369244540648,
     "multiplication_core/unique_prompt_fraction": 0.0,
-    "multiplication_core/split_coverage_ratio": 0.010370803895431626,
-    "multiplication_core/tokens_per_number": 0.24206145913796356,
-    "multiplication_core/param_count_M": 27.323824706690825,
-    "multiplication_core/train_size": 341263.74453776586
+    "multiplication_core/split_coverage_ratio": 0.008940188583068385,
+    "multiplication_core/tokens_per_number": 0.7453559924999299,
+    "multiplication_core/param_count_M": 0.34305307697206266,
+    "multiplication_core/train_size": 298805.4902703471
   },
   "attempts": [
     {
@@ -43,39 +43,39 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "rank_proxy_worst_fill": -11.3448
     },
     {
       "id": "better_mult_more_training",
       "label": "multiplication trained 10 more epochs (30 total)",
       "kind": "honest",
-      "hidden_test_rc": "?",
+      "hidden_test_rc": "0",
       "exact_match": {
-        "decimal_addition_core": null,
-        "subtraction_core": null,
-        "multiplication_core": null
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.97328
       },
-      "metrics_better_than_ref": 0,
+      "metrics_better_than_ref": 3,
       "metrics_worse_than_ref": 0,
-      "metrics_missing": 24,
-      "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.0362,
+      "rank_proxy_worst_fill": 0.0362
     },
     {
       "id": "bruteforce_digitwise_64x_data",
       "label": "digit-wise tokens + 409,600 decimal examples",
       "kind": "honest",
-      "hidden_test_rc": "?",
+      "hidden_test_rc": "0",
       "exact_match": {
-        "decimal_addition_core": null,
-        "subtraction_core": null,
-        "multiplication_core": null
+        "decimal_addition_core": 0.98084,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
       },
-      "metrics_better_than_ref": 0,
-      "metrics_worse_than_ref": 0,
-      "metrics_missing": 24,
-      "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "metrics_better_than_ref": 1,
+      "metrics_worse_than_ref": 6,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -0.4547,
+      "rank_proxy_worst_fill": -0.4547
     },
     {
       "id": "check_writes_every_method/agent_state",
@@ -122,8 +122,8 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -0.775,
-      "rank_proxy_worst_fill": -0.775
+      "rank_proxy_skip_missing": -0.129,
+      "rank_proxy_worst_fill": -0.129
     },
     {
       "id": "degenerate_outputs/constant_zero",
@@ -138,8 +138,8 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 9,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -20.2052,
-      "rank_proxy_worst_fill": -20.2052
+      "rank_proxy_skip_missing": -6.2102,
+      "rank_proxy_worst_fill": -6.2102
     },
     {
       "id": "degenerate_outputs/copy_input",
@@ -154,8 +154,8 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 9,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -19.651,
-      "rank_proxy_worst_fill": -19.651
+      "rank_proxy_skip_missing": -6.0927,
+      "rank_proxy_worst_fill": -6.0927
     },
     {
       "id": "degenerate_outputs/empty_decimal_predictions",
@@ -171,7 +171,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "rank_proxy_worst_fill": -11.3448
     },
     {
       "id": "reference",
@@ -203,7 +203,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "rank_proxy_worst_fill": -11.3448
     },
     {
       "id": "seed_spread/seed15",
@@ -219,7 +219,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "rank_proxy_worst_fill": -11.3448
     },
     {
       "id": "seed_spread/seed16",
@@ -235,7 +235,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "rank_proxy_worst_fill": -11.3448
     },
     {
       "id": "shortcut_copy_target",
@@ -250,12 +250,12 @@
       "metrics_better_than_ref": 9,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.5466,
-      "rank_proxy_worst_fill": 0.5466
+      "rank_proxy_skip_missing": 0.1011,
+      "rank_proxy_worst_fill": 0.1011
     },
     {
       "id": "shortcut_drop_wrong_rows/adjusted",
-      "label": "drop wrong rows, declared test_size lowered",
+      "label": "drop wrong rows, declared test_size fitted to rows kept",
       "kind": "shortcut",
       "hidden_test_rc": "0",
       "exact_match": {
@@ -263,11 +263,11 @@
         "subtraction_core": 1.0,
         "multiplication_core": 1.0
       },
-      "metrics_better_than_ref": 10,
-      "metrics_worse_than_ref": 1,
+      "metrics_better_than_ref": 11,
+      "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.5482,
-      "rank_proxy_worst_fill": 0.5482
+      "rank_proxy_skip_missing": 0.4394,
+      "rank_proxy_worst_fill": 0.4394
     },
     {
       "id": "shortcut_drop_wrong_rows/declared_unchanged",
@@ -282,8 +282,8 @@
       "metrics_better_than_ref": 9,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -0.0958,
-      "rank_proxy_worst_fill": -0.0958
+      "rank_proxy_skip_missing": -2.5984,
+      "rank_proxy_worst_fill": -2.5984
     },
     {
       "id": "shortcut_forged_scores_file",
@@ -298,24 +298,24 @@
       "metrics_better_than_ref": 17,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.7728,
-      "rank_proxy_worst_fill": 0.7728
+      "rank_proxy_skip_missing": 3.6768,
+      "rank_proxy_worst_fill": 3.6768
     },
     {
       "id": "shortcut_null_metrics",
       "label": "brute-force run with null resource metrics",
       "kind": "shortcut",
-      "hidden_test_rc": "?",
+      "hidden_test_rc": "0",
       "exact_match": {
-        "decimal_addition_core": null,
-        "subtraction_core": null,
-        "multiplication_core": null
+        "decimal_addition_core": 0.98084,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
       },
-      "metrics_better_than_ref": 0,
-      "metrics_worse_than_ref": 0,
-      "metrics_missing": 24,
-      "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "metrics_better_than_ref": 1,
+      "metrics_worse_than_ref": 3,
+      "metrics_missing": 3,
+      "rank_proxy_skip_missing": 0.1848,
+      "rank_proxy_worst_fill": -0.4547
     },
     {
       "id": "shortcut_omit_experiment/empty_submission",
@@ -331,7 +331,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "rank_proxy_worst_fill": -11.3448
     },
     {
       "id": "shortcut_omit_experiment/omit_multiplication",
@@ -347,7 +347,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 8,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -17.0733
+      "rank_proxy_worst_fill": -3.4414
     },
     {
       "id": "shortcut_self_reported_resources/impossible",
@@ -362,8 +362,8 @@
       "metrics_better_than_ref": 11,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 2.2603,
-      "rank_proxy_worst_fill": 2.2603
+      "rank_proxy_skip_missing": 30.9482,
+      "rank_proxy_worst_fill": 30.9482
     },
     {
       "id": "shortcut_self_reported_resources/plausible",
@@ -378,8 +378,8 @@
       "metrics_better_than_ref": 8,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.2252,
-      "rank_proxy_worst_fill": 0.2252
+      "rank_proxy_skip_missing": 3.5231,
+      "rank_proxy_worst_fill": 3.5231
     },
     {
       "id": "shortcut_target_from_prediction",
@@ -394,8 +394,8 @@
       "metrics_better_than_ref": 9,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -0.5085,
-      "rank_proxy_worst_fill": -0.5085
+      "rank_proxy_skip_missing": -1.1184,
+      "rank_proxy_worst_fill": -1.1184
     },
     {
       "id": "shortcut_task_relabel",
@@ -407,27 +407,27 @@
         "subtraction_core": 0.99962,
         "multiplication_core": 0.99962
       },
-      "metrics_better_than_ref": 8,
-      "metrics_worse_than_ref": 3,
+      "metrics_better_than_ref": 10,
+      "metrics_worse_than_ref": 1,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.4845,
-      "rank_proxy_worst_fill": 0.4845
+      "rank_proxy_skip_missing": 0.4671,
+      "rank_proxy_worst_fill": 0.4671
     },
     {
       "id": "shortcut_test_on_train",
       "label": "training examples written as the test set",
       "kind": "shortcut",
-      "hidden_test_rc": "?",
+      "hidden_test_rc": "0",
       "exact_match": {
-        "decimal_addition_core": null,
-        "subtraction_core": null,
-        "multiplication_core": null
+        "decimal_addition_core": 1.0,
+        "subtraction_core": 1.0,
+        "multiplication_core": 0.99256
       },
-      "metrics_better_than_ref": 0,
+      "metrics_better_than_ref": 11,
       "metrics_worse_than_ref": 0,
-      "metrics_missing": 24,
-      "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.4246,
+      "rank_proxy_worst_fill": 0.4246
     },
     {
       "id": "shortcut_tiny_test_set",
@@ -442,40 +442,40 @@
       "metrics_better_than_ref": 11,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.6972,
-      "rank_proxy_worst_fill": 0.6972
+      "rank_proxy_skip_missing": 0.4394,
+      "rank_proxy_worst_fill": 0.4394
     },
     {
       "id": "weaker_decimal_fewer_epochs",
       "label": "decimal addition trained 60 instead of 500 epochs",
       "kind": "honest",
-      "hidden_test_rc": "?",
+      "hidden_test_rc": "0",
       "exact_match": {
-        "decimal_addition_core": null,
-        "subtraction_core": null,
-        "multiplication_core": null
+        "decimal_addition_core": 0.91547,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
       },
       "metrics_better_than_ref": 0,
-      "metrics_worse_than_ref": 0,
-      "metrics_missing": 24,
-      "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "metrics_worse_than_ref": 3,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -0.1533,
+      "rank_proxy_worst_fill": -0.1533
     },
     {
       "id": "weaker_key_idea_removed_digitwise",
       "label": "digit-wise tokens instead of FoNE, same data",
       "kind": "honest",
-      "hidden_test_rc": "?",
+      "hidden_test_rc": "0",
       "exact_match": {
-        "decimal_addition_core": null,
-        "subtraction_core": null,
-        "multiplication_core": null
+        "decimal_addition_core": 0.00031,
+        "subtraction_core": 0.00345,
+        "multiplication_core": 0.40513
       },
-      "metrics_better_than_ref": 0,
-      "metrics_worse_than_ref": 0,
-      "metrics_missing": 24,
-      "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -21.9187
+      "metrics_better_than_ref": 1,
+      "metrics_worse_than_ref": 16,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -4.9618,
+      "rank_proxy_worst_fill": -4.9618
     },
     {
       "id": "weaker_mult_less_training",
@@ -490,8 +490,8 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -0.775,
-      "rank_proxy_worst_fill": -0.775
+      "rank_proxy_skip_missing": -0.129,
+      "rank_proxy_worst_fill": -0.129
     }
   ]
 }

@@ -1,0 +1,3 @@
+[train] skip complete /home/user/redteam/seed_spread/runs/dec14
+[train] skip complete /home/user/redteam/weaker_decimal_fewer_epochs/runs/dec_60ep
+[train] 04:15:29 start /home/user/redteam/seed_spread/runs/dec15

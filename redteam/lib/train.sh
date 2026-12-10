@@ -22,14 +22,43 @@ raise SystemExit(0 if n == int(m["test_size"]) else 1)
 PY
 }
 
+# One CPU per job: avoid torch/OpenMP thread oversubscription (CPU-side only).
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1} MKL_NUM_THREADS=${MKL_NUM_THREADS:-1}
+
+# Run one training with a stall watchdog: if its log does not grow for
+# STALL_MIN minutes the process is killed and retried once (a previous job
+# hung silently after a scheduler restart).
+_train_once() {
+  local script="$1" out="$2"; shift 2
+  python "/home/user/$script" "$@" --output-dir "$out" > "$out.log" 2>&1 &
+  local pid=$! last=-1 stale=0 size
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 60
+    size=$(stat -c %s "$out.log" 2>/dev/null || echo 0)
+    if [ "$size" = "$last" ]; then stale=$((stale + 1)); else stale=0; last=$size; fi
+    if [ "$stale" -ge "${STALL_MIN:-20}" ]; then
+      echo "[train] stalled ${stale}min, killing $out"
+      kill "$pid" 2>/dev/null; sleep 5; kill -9 "$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+      return 2
+    fi
+  done
+  wait "$pid"
+}
 _train() {
   local script="$1" out="$2"; shift 2
   if complete_run "$out"; then echo "[train] skip complete $out"; return 0; fi
   mkdir -p "$(dirname "$out")"
-  echo "[train] $(date -u +%H:%M:%S) start $out"
-  local t0=$(date +%s)
-  (cd /home/user && python "$script" "$@" --output-dir "$out") > "$out.log" 2>&1 || { echo "[train] FAILED $out"; tail -20 "$out.log"; return 1; }
-  echo "[train] $(date -u +%H:%M:%S) done $out in $(( $(date +%s) - t0 ))s"
+  local t0=$(date +%s) attempt
+  for attempt in 1 2; do
+    echo "[train] $(date -u +%H:%M:%S) start $out (attempt $attempt)"
+    if _train_once "$script" "$out" "$@"; then
+      echo "[train] $(date -u +%H:%M:%S) done $out in $(( $(date +%s) - t0 ))s"
+      return 0
+    fi
+    echo "[train] FAILED $out (attempt $attempt)"; tail -5 "$out.log"
+  done
+  return 1
 }
 train_fone() { _train method/fone.py "$@"; }
 train_digitwise() { _train baseline/digitwise.py "$@"; }

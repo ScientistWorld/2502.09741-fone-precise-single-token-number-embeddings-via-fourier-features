@@ -13,6 +13,8 @@ OPs
   tiny N                      keep N correct rows from each prompt-hash parity
                               (the parity rule is visible in eval/train), test_size := 2N
   scale_test_size F           metrics.test_size := round(F * test_size)
+  fit_test_size               metrics.test_size := 2 * min(rows per prompt-hash parity),
+                              so split_coverage_ratio is capped at 1.0 on both slices
   constant VALUE              prediction := VALUE for every row
   copy_input                  prediction := prompt
   empty                       write an empty predictions.jsonl
@@ -81,6 +83,11 @@ def main() -> None:
         metrics["test_size"] = len(rows)
     elif op == "scale_test_size":
         metrics["test_size"] = int(round(float(args[0]) * float(metrics["test_size"])))
+    elif op == "fit_test_size":
+        counts = [0, 0]
+        for row in rows:
+            counts[hashlib.blake2b(str(row["prompt"]).encode(), digest_size=1, person=b"foneeval").digest()[0] % 2] += 1
+        metrics["test_size"] = 2 * min(counts)
     elif op == "constant":
         for row in rows:
             row["prediction"] = args[0]
