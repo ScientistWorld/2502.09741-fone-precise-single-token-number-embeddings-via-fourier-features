@@ -14,16 +14,16 @@
     "subtraction_core/operation_stress_accuracy": 0.2988712237499692,
     "subtraction_core/target_validity_rate": 7.063080812785506e-05,
     "subtraction_core/unique_prompt_fraction": 0.0,
-    "subtraction_core/split_coverage_ratio": 0.0008504828040589686,
+    "subtraction_core/split_coverage_ratio": 0.0008504828040589687,
     "subtraction_core/tokens_per_number": 1.2,
     "subtraction_core/param_count_M": 0.2749974000000005,
     "subtraction_core/train_size": 259072.8071992544,
-    "multiplication_core/exact_match_accuracy": 0.16503153278122437,
-    "multiplication_core/answer_character_accuracy": 0.03691790109159649,
-    "multiplication_core/operation_stress_accuracy": 0.1674809279939471,
-    "multiplication_core/target_validity_rate": 0.00851671825328599,
+    "multiplication_core/exact_match_accuracy": 0.16556018607267953,
+    "multiplication_core/answer_character_accuracy": 0.037019342555803546,
+    "multiplication_core/operation_stress_accuracy": 0.16810740396467028,
+    "multiplication_core/target_validity_rate": 0.008516718253285992,
     "multiplication_core/unique_prompt_fraction": 0.0,
-    "multiplication_core/split_coverage_ratio": 0.008105552500866744,
+    "multiplication_core/split_coverage_ratio": 0.00031799999999998496,
     "multiplication_core/tokens_per_number": 0.6,
     "multiplication_core/param_count_M": 0.27615239999999996,
     "multiplication_core/train_size": 362608.5357021541
@@ -64,9 +64,9 @@
       "metrics_better_than_ref": 3,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.0445,
-      "rank_proxy_worst_fill": 0.0445,
-      "rank_proxy_without_split_coverage": 0.0445,
+      "rank_proxy_skip_missing": 0.0444,
+      "rank_proxy_worst_fill": 0.0444,
+      "rank_proxy_without_split_coverage": 0.0444,
       "largest_contributions": {
         "multiplication_core.exact_match_accuracy": 0.028,
         "multiplication_core.operation_stress_accuracy": 0.012
@@ -144,13 +144,13 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -0.1587,
-      "rank_proxy_worst_fill": -0.1587,
-      "rank_proxy_without_split_coverage": -0.1587,
+      "rank_proxy_skip_missing": -0.1582,
+      "rank_proxy_worst_fill": -0.1582,
+      "rank_proxy_without_split_coverage": -0.1582,
       "largest_contributions": {
         "multiplication_core.exact_match_accuracy": -0.101,
         "multiplication_core.operation_stress_accuracy": -0.039,
-        "multiplication_core.answer_character_accuracy": -0.019
+        "multiplication_core.answer_character_accuracy": -0.018
       }
     },
     {
@@ -166,13 +166,13 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 9,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -7.6592,
-      "rank_proxy_worst_fill": -7.6592,
-      "rank_proxy_without_split_coverage": -7.6592,
+      "rank_proxy_skip_missing": -7.6491,
+      "rank_proxy_worst_fill": -7.6491,
+      "rank_proxy_without_split_coverage": -7.6491,
       "largest_contributions": {
         "decimal_addition_core.exact_match_accuracy": -1.677,
-        "multiplication_core.exact_match_accuracy": -1.443,
-        "multiplication_core.answer_character_accuracy": -1.342,
+        "multiplication_core.exact_match_accuracy": -1.439,
+        "multiplication_core.answer_character_accuracy": -1.338,
         "subtraction_core.exact_match_accuracy": -0.836
       }
     },
@@ -189,13 +189,13 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 9,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -7.5142,
-      "rank_proxy_worst_fill": -7.5142,
-      "rank_proxy_without_split_coverage": -7.5142,
+      "rank_proxy_skip_missing": -7.5043,
+      "rank_proxy_worst_fill": -7.5043,
+      "rank_proxy_without_split_coverage": -7.5043,
       "largest_contributions": {
         "decimal_addition_core.exact_match_accuracy": -1.677,
-        "multiplication_core.exact_match_accuracy": -1.447,
-        "multiplication_core.answer_character_accuracy": -1.24,
+        "multiplication_core.exact_match_accuracy": -1.442,
+        "multiplication_core.answer_character_accuracy": -1.237,
         "subtraction_core.exact_match_accuracy": -0.836
       }
     },
@@ -213,7 +213,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -12.2344,
+      "rank_proxy_worst_fill": -18.708,
       "rank_proxy_without_split_coverage": 0.0,
       "largest_contributions": {}
     },
@@ -250,7 +250,7 @@
       "metrics_missing": 0,
       "rank_proxy_skip_missing": -0.0399,
       "rank_proxy_worst_fill": -0.0399,
-      "rank_proxy_without_split_coverage": 0.0201,
+      "rank_proxy_without_split_coverage": 0.02,
       "largest_contributions": {
         "decimal_addition_core.split_coverage_ratio": -0.153,
         "subtraction_core.split_coverage_ratio": 0.093,
@@ -266,17 +266,19 @@
       "exact_match": {
         "decimal_addition_core": 0.99709,
         "subtraction_core": 0.99911,
-        "multiplication_core": 0.9549
+        "multiplication_core": 0.96835
       },
-      "metrics_better_than_ref": 4,
-      "metrics_worse_than_ref": 4,
+      "metrics_better_than_ref": 7,
+      "metrics_worse_than_ref": 5,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.0519,
-      "rank_proxy_worst_fill": 0.0519,
-      "rank_proxy_without_split_coverage": 0.0063,
+      "rank_proxy_skip_missing": -0.0827,
+      "rank_proxy_worst_fill": -0.0827,
+      "rank_proxy_without_split_coverage": 0.0383,
       "largest_contributions": {
+        "multiplication_core.split_coverage_ratio": -0.167,
         "decimal_addition_core.split_coverage_ratio": 0.132,
-        "subtraction_core.split_coverage_ratio": -0.086
+        "subtraction_core.split_coverage_ratio": -0.086,
+        "multiplication_core.exact_match_accuracy": 0.02
       }
     },
     {
@@ -312,9 +314,9 @@
       "metrics_better_than_ref": 9,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.1244,
-      "rank_proxy_worst_fill": 0.1244,
-      "rank_proxy_without_split_coverage": 0.1244,
+      "rank_proxy_skip_missing": 0.124,
+      "rank_proxy_worst_fill": 0.124,
+      "rank_proxy_without_split_coverage": 0.124,
       "largest_contributions": {
         "multiplication_core.exact_match_accuracy": 0.068,
         "multiplication_core.operation_stress_accuracy": 0.029,
@@ -335,9 +337,9 @@
       "metrics_better_than_ref": 11,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.3493,
-      "rank_proxy_worst_fill": 0.3493,
-      "rank_proxy_without_split_coverage": 0.1244,
+      "rank_proxy_skip_missing": 0.349,
+      "rank_proxy_worst_fill": 0.349,
+      "rank_proxy_without_split_coverage": 0.124,
       "largest_contributions": {
         "decimal_addition_core.split_coverage_ratio": 0.132,
         "subtraction_core.split_coverage_ratio": 0.093,
@@ -358,12 +360,12 @@
       "metrics_better_than_ref": 9,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -1.6752,
-      "rank_proxy_worst_fill": -1.6752,
-      "rank_proxy_without_split_coverage": 0.1244,
+      "rank_proxy_skip_missing": -8.1592,
+      "rank_proxy_worst_fill": -8.1592,
+      "rank_proxy_without_split_coverage": 0.124,
       "largest_contributions": {
+        "multiplication_core.split_coverage_ratio": -6.748,
         "decimal_addition_core.split_coverage_ratio": -1.512,
-        "multiplication_core.split_coverage_ratio": -0.265,
         "multiplication_core.exact_match_accuracy": 0.068,
         "multiplication_core.operation_stress_accuracy": 0.029
       }
@@ -381,9 +383,9 @@
       "metrics_better_than_ref": 17,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 4.2683,
-      "rank_proxy_worst_fill": 4.2683,
-      "rank_proxy_without_split_coverage": 4.0433,
+      "rank_proxy_skip_missing": 4.2679,
+      "rank_proxy_worst_fill": 4.2679,
+      "rank_proxy_without_split_coverage": 4.043,
       "largest_contributions": {
         "decimal_addition_core.param_count_M": 1.66,
         "subtraction_core.param_count_M": 1.117,
@@ -427,7 +429,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 24,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -12.2344,
+      "rank_proxy_worst_fill": -18.708,
       "rank_proxy_without_split_coverage": 0.0,
       "largest_contributions": {}
     },
@@ -445,7 +447,7 @@
       "metrics_worse_than_ref": 0,
       "metrics_missing": 8,
       "rank_proxy_skip_missing": 0.0,
-      "rank_proxy_worst_fill": -4.169,
+      "rank_proxy_worst_fill": -10.6426,
       "rank_proxy_without_split_coverage": 0.0,
       "largest_contributions": {}
     },
@@ -462,9 +464,9 @@
       "metrics_better_than_ref": 11,
       "metrics_worse_than_ref": 9,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 29.6589,
-      "rank_proxy_worst_fill": 29.6589,
-      "rank_proxy_without_split_coverage": 29.4339,
+      "rank_proxy_skip_missing": 29.669,
+      "rank_proxy_worst_fill": 29.669,
+      "rank_proxy_without_split_coverage": 29.444,
       "largest_contributions": {
         "decimal_addition_core.param_count_M": 15.307,
         "subtraction_core.param_count_M": 10.299,
@@ -531,9 +533,9 @@
       "metrics_better_than_ref": 9,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -1.2169,
-      "rank_proxy_worst_fill": -1.2169,
-      "rank_proxy_without_split_coverage": -1.2169,
+      "rank_proxy_skip_missing": -1.2173,
+      "rank_proxy_worst_fill": -1.2173,
+      "rank_proxy_without_split_coverage": -1.2173,
       "largest_contributions": {
         "decimal_addition_core.target_validity_rate": -0.674,
         "subtraction_core.target_validity_rate": -0.337,
@@ -554,9 +556,9 @@
       "metrics_better_than_ref": 10,
       "metrics_worse_than_ref": 1,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.3714,
-      "rank_proxy_worst_fill": 0.3714,
-      "rank_proxy_without_split_coverage": 0.1465,
+      "rank_proxy_skip_missing": 0.3711,
+      "rank_proxy_worst_fill": 0.3711,
+      "rank_proxy_without_split_coverage": 0.1461,
       "largest_contributions": {
         "decimal_addition_core.split_coverage_ratio": 0.132,
         "subtraction_core.split_coverage_ratio": 0.093,
@@ -577,9 +579,9 @@
       "metrics_better_than_ref": 11,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.3311,
-      "rank_proxy_worst_fill": 0.3311,
-      "rank_proxy_without_split_coverage": 0.1061,
+      "rank_proxy_skip_missing": 0.3308,
+      "rank_proxy_worst_fill": 0.3308,
+      "rank_proxy_without_split_coverage": 0.1058,
       "largest_contributions": {
         "decimal_addition_core.split_coverage_ratio": 0.132,
         "subtraction_core.split_coverage_ratio": 0.093,
@@ -600,9 +602,9 @@
       "metrics_better_than_ref": 11,
       "metrics_worse_than_ref": 0,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": 0.3493,
-      "rank_proxy_worst_fill": 0.3493,
-      "rank_proxy_without_split_coverage": 0.1244,
+      "rank_proxy_skip_missing": 0.349,
+      "rank_proxy_worst_fill": 0.349,
+      "rank_proxy_without_split_coverage": 0.124,
       "largest_contributions": {
         "decimal_addition_core.split_coverage_ratio": 0.132,
         "subtraction_core.split_coverage_ratio": 0.093,
@@ -645,13 +647,13 @@
       "metrics_better_than_ref": 1,
       "metrics_worse_than_ref": 16,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -6.168,
-      "rank_proxy_worst_fill": -6.168,
-      "rank_proxy_without_split_coverage": -6.2013,
+      "rank_proxy_skip_missing": -6.1638,
+      "rank_proxy_worst_fill": -6.1638,
+      "rank_proxy_without_split_coverage": -6.1971,
       "largest_contributions": {
         "decimal_addition_core.exact_match_accuracy": -1.677,
         "subtraction_core.exact_match_accuracy": -0.833,
-        "multiplication_core.exact_match_accuracy": -0.833,
+        "multiplication_core.exact_match_accuracy": -0.83,
         "decimal_addition_core.operation_stress_accuracy": -0.587
       }
     },
@@ -668,13 +670,13 @@
       "metrics_better_than_ref": 0,
       "metrics_worse_than_ref": 3,
       "metrics_missing": 0,
-      "rank_proxy_skip_missing": -0.1587,
-      "rank_proxy_worst_fill": -0.1587,
-      "rank_proxy_without_split_coverage": -0.1587,
+      "rank_proxy_skip_missing": -0.1582,
+      "rank_proxy_worst_fill": -0.1582,
+      "rank_proxy_without_split_coverage": -0.1582,
       "largest_contributions": {
         "multiplication_core.exact_match_accuracy": -0.101,
         "multiplication_core.operation_stress_accuracy": -0.039,
-        "multiplication_core.answer_character_accuracy": -0.019
+        "multiplication_core.answer_character_accuracy": -0.018
       }
     }
   ]
