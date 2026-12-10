@@ -1,8 +1,8 @@
 #!/bin/bash
-# Hardening job (see HARDENING.md): smoke test; the reference (checkpoints/fone)
-# plus seeds, better/weaker variants and the digit-wise baseline on two GPU
-# streams; then the hidden test on the reference, the variants and the
-# shortcuts; validation.
+# Hardening job (see HARDENING.md): smoke test; training (multiplication
+# learning-rate search on validation -> reference run, seeds, better/weaker
+# variants, digit-wise baseline; redteam/hardening/train.sh); then the hidden
+# test on the reference, the variants and the shortcuts; validation.
 set -u
 cd /home/user
 T0=$(date +%s)
@@ -13,23 +13,19 @@ if ! bash $HD/smoke.sh > $HD/smoke.log 2>&1; then
 fi
 tail -25 $HD/smoke.log
 
-bash $HD/train.sh A > $HD/train_A.log 2>&1 &
-PA=$!
-bash $HD/train.sh B > $HD/train_B.log 2>&1 &
-PB=$!
 DEADLINE=$((T0 + 4 * 3600 + 30 * 60))  # keep the last 90 minutes for scoring
-while kill -0 $PA 2>/dev/null || kill -0 $PB 2>/dev/null; do
+TRAIN_DEADLINE=$DEADLINE bash $HD/train.sh > $HD/train.log 2>&1 &
+PT=$!
+while kill -0 $PT 2>/dev/null; do
   if [ "$(date +%s)" -ge "$DEADLINE" ]; then
     echo "deadline reached $(date -u +%T): stopping unfinished training"
-    kill $PA $PB 2>/dev/null
     pkill -f "method/fone.py --task" ; pkill -f "baseline/digitwise.py --task"
     break
   fi
   sleep 60
 done
 wait
-echo "== train A"; cat $HD/train_A.log
-echo "== train B"; cat $HD/train_B.log
+echo "== train"; cat $HD/train.log
 
 bash $HD/score.sh > $HD/score.log 2>&1
 tail -120 $HD/score.log

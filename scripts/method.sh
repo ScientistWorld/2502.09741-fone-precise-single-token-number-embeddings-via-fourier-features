@@ -7,6 +7,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source scripts/reference_config.sh
 task="${1:?usage: bash scripts/method.sh TASK [fone.py args]}"
 shift
+# shellcheck disable=SC2046
 python method/fone.py --task "$task" --epochs "$(fone_epochs "$task")" "${FONE_COMMON[@]}" \
-  --output-dir "checkpoints/fone/$task" "$@"
+  $(fone_task_args "$task") --output-dir "checkpoints/fone/$task" "$@"
 python method/fone.py package --method-dir checkpoints/fone

@@ -11,6 +11,15 @@ FONE_COMMON=(
   --seed 13
 )
 
+# Per-task overrides of FONE_COMMON (later flags win). The paper selects the
+# learning rate per task by validation accuracy; see HARDENING.md for the search.
+fone_task_args() {
+  case "$1" in
+    decimal_addition|subtraction|multiplication_4digit) echo "" ;;
+    *) echo "unknown task $1" >&2; return 1 ;;
+  esac
+}
+
 fone_epochs() {
   case "$1" in
     decimal_addition) echo 500 ;;

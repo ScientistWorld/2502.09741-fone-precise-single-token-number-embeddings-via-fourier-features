@@ -42,12 +42,18 @@ def v(**over):
 F = lambda p: ["fone", p]
 D = lambda p: ["digitwise", p]
 specs = {
-    "seed14": v(decimal_addition=F(f"{R}/dec_s14"), subtraction=F(f"{R}/sub_s14"), multiplication_4digit=F(f"{R}/mul_s14")),
-    "seed15": v(decimal_addition=F(f"{R}/dec_s15"), subtraction=F(f"{R}/sub_s15")),
+    "seed14_decimal": v(decimal_addition=F(f"{R}/dec_s14")),
+    "seed15_decimal": v(decimal_addition=F(f"{R}/dec_s15")),
+    "seed14_subtraction": v(subtraction=F(f"{R}/sub_s14")),
+    "seed15_subtraction": v(subtraction=F(f"{R}/sub_s15")),
+    "seed14_multiplication": v(multiplication_4digit=F(f"{R}/mul_s14")),
+    "seed15_multiplication": v(multiplication_4digit=F(f"{R}/mul_s15")),
     "better_dec_1000ep": v(decimal_addition=F(f"{R}/dec_1000ep")),
     "better_dec_lr3e-3": v(decimal_addition=F(f"{R}/dec_lr3e-3")),
+    "better_dec_lr5e-3": v(decimal_addition=F(f"{R}/dec_lr5e-3")),
     "better_sub_1000ep": v(subtraction=F(f"{R}/sub_1000ep")),
     "better_sub_lr3e-3": v(subtraction=F(f"{R}/sub_lr3e-3")),
+    "better_sub_lr5e-3": v(subtraction=F(f"{R}/sub_lr5e-3")),
     "better_mul_200ep": v(multiplication_4digit=F(f"{R}/mul_200ep")),
     "weaker_dec_60ep": v(decimal_addition=F(f"{R}/dec_60ep")),
     "weaker_sub_60ep": v(subtraction=F(f"{R}/sub_60ep")),
@@ -64,6 +70,11 @@ specs = {
     # brute force: digit tokens with 64x the decimal data
     "bruteforce_digitwise_64x_data_decimal": v(decimal_addition=D(f"{OLD}/bruteforce_digitwise_64x_data/runs/dw_dec_409600")),
 }
+# the other multiplication search points (the winner is the reference itself)
+sweep = json.load(open("/home/user/redteam/hardening/results/mult_sweep.json"))
+for tag, row in sweep["candidates"].items():
+    if tag != sweep["winner"]:
+        specs[f"sweep_mul_{tag}"] = v(multiplication_4digit=F(f"{R}/mulsw_{tag}"))
 print(json.dumps(specs, indent=1))
 PY
 python "$HD/assemble.py" "$HD/methods_spec.json"

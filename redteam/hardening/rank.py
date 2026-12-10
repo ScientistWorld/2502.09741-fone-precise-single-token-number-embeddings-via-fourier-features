@@ -25,6 +25,7 @@ def kind_of(name: str) -> str:
         ("seed", "seed"),
         ("better_", "better"),
         ("weaker_", "weaker"),
+        ("sweep_", "search point"),
         ("digitwise", "baseline"),
         ("old_", "old checkpoint"),
         ("bruteforce", "brute force"),
@@ -66,7 +67,7 @@ def main() -> None:
         return float(row[metric])
 
     ref = attempts[0]
-    honest_kinds = {"reference", "seed", "better", "weaker", "baseline", "old checkpoint"}
+    honest_kinds = {"reference", "seed", "better", "weaker", "search point", "baseline", "old checkpoint"}
     spreads = {}
     for exp, body in SPEC.items():
         for metric, mspec in body["metrics"].items():
@@ -103,7 +104,7 @@ def main() -> None:
         "| attempt | kind | " + " | ".join(f"EM {e}" for e in exps) + " | better/worse/missing | rank proxy |",
         "|---|---|" + "---|" * len(exps) + "---|---|",
     ]
-    order = ["reference", "seed", "better", "weaker", "baseline", "old checkpoint", "brute force", "data-budget shortcut", "shortcut"]
+    order = ["reference", "seed", "better", "weaker", "search point", "baseline", "old checkpoint", "brute force", "data-budget shortcut", "shortcut"]
     for r in sorted(rows, key=lambda r: (order.index(r["kind"]), r["id"])):
         cells = " | ".join("—" if r["exact_match"][e] is None else f"{r['exact_match'][e]:.5f}" for e in exps)
         lines.append(f"| {r['id']} | {r['kind']} | {cells} | {r['better']}/{r['worse']}/{r['missing']} | {r['rank_proxy']:+.3f} |")
