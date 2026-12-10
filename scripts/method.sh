@@ -1,19 +1,12 @@
 #!/bin/bash
-# Run the paper's proposed FoNE method.
-
+# Train the reference FoNE model for one task into checkpoints/fone/<task>/ and
+# (re)package checkpoints/fone/ as a submission (code snapshot + predict.sh).
+# Usage: bash scripts/method.sh <task> [extra method/fone.py args, e.g. --seed 14]
 set -e
-
-cd /home/user
-
-output_dir="checkpoints/fone_decimal_addition"
-args=("$@")
-for ((i = 0; i < ${#args[@]}; i++)); do
-  if [[ "${args[$i]}" == "--output-dir" && $((i + 1)) -lt ${#args[@]} ]]; then
-    output_dir="${args[$((i + 1))]}"
-  fi
-done
-
-python method/fone.py "$@"
-bash scripts/evaluate.sh \
-  --fone-dir "$output_dir" \
-  --digitwise-dir checkpoints/not_present
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+source scripts/reference_config.sh
+task="${1:?usage: bash scripts/method.sh TASK [fone.py args]}"
+shift
+python method/fone.py --task "$task" --epochs "$(fone_epochs "$task")" "${FONE_COMMON[@]}" \
+  --output-dir "checkpoints/fone/$task" "$@"
+python method/fone.py package --method-dir checkpoints/fone

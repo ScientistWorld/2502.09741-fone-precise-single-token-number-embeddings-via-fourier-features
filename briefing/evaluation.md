@@ -1,15 +1,40 @@
 # Evaluation
 
+## Tasks and fixed budgets
+
+| task (`predict.sh` name) | prompt example | answer example | training examples | validation examples |
+|---|---|---|---|---|
+| `decimal_addition` | `271.590+304.881=` | `576.471` | 6,400 | 1,000 |
+| `subtraction` | `38110-33948=` | `4162` | 3,200 | 1,000 |
+| `multiplication_4digit` | `4243*4763=` | `20209409` | 720,000 | 10,000 |
+
+Operands are sampled uniformly: decimal addition uses operands up to 999.999 with exactly three decimals and `a <= b`; subtraction uses 5-digit integers with `a >= b`; multiplication uses integers up to 9999 with `a <= b`. The training and validation examples of each task are fixed: `canonical_split(task)` in `data/arithmetic.py`. Validation examples are for model selection only.
+
+## Submission contract
+
+A submission is a directory `checkpoints/<name>/` containing `predict.sh`. Every such directory is scored as one method, on every task. The evaluator runs, from the workspace root,
+
+```
+bash checkpoints/<name>/predict.sh <task> <prompts_file> <output_file>
+```
+
+`prompts_file` holds one prompt per line. `output_file` must hold exactly one answer per prompt line, in the same order, in canonical form: no leading zeros (a single `0` before the decimal point is allowed), exactly three decimals for decimal addition, and no decimal point for the integer tasks. The predictor must only run inference with already-trained models. All model weights must be inside the submission directory as tensor files (`*.pt`, `*.pth`, `*.bin`, `*.ckpt`, `*.safetensors`, `*.npy`, `*.npz`). Files in `checkpoints/<name>/<task>/` count only toward that task; all other tensor files in the directory count toward every task. The directory must be self-contained: it is run without `method/` or `data/` being importable.
+
 ## Metrics
 
-Primary metric: exact-match accuracy of the final numeric answer on held-out examples. A prediction is correct only if every digit and the decimal point placement match the target after canonical formatting.
+For each task, on prompts the evaluator draws itself (disjoint from the training and validation pairs):
 
-Constraint metrics: tokens per number, model parameter count, and training set size. Lower token count and fewer parameters/training examples indicate better efficiency when accuracy is comparable.
+- `exact_match_accuracy` (primary): the answer string equals the canonical answer.
+- `operation_stress_accuracy`: exact match on prompts that need a carry (addition), a borrow (subtraction), or have a full-length 8-digit product (multiplication).
+- `digit_accuracy`: fraction of answer digits correct at their place value, with answers zero-padded to the task's fixed width. Malformed answers score zero digits.
+- `param_count_M`: model size measured from the tensor files. A task above 14.6M parameters is scored as failed. This value is not ranked.
 
-## Baselines and Targets
+A predictor that crashes, writes no file, writes the wrong number of lines, or exceeds the size cap gets 0 on every metric of that task.
 
-The paper compares against digit-wise tokenization, subword tokenization, xVal, and fine-tuned pretrained LLMs. The headline 6-digit decimal addition result reports 99% exact-match accuracy with 6,400 training examples using one token per number; digit-wise and subword baselines require substantially more examples and more tokens per number to reach similar accuracy.
+## Development vs. held-out evaluation
 
-## Evaluation Protocol
+`bash scripts/evaluate_train.sh` scores every submission on 50,000 public development prompts per task and writes `scoring/scores_train.json`. The held-out test uses 200,000 other prompts per task from the same distribution. Answers are never written to disk. Training on development prompts improves only the development score.
 
-Generate arithmetic expressions with uniformly sampled operands under the same task constraints as the paper: addition uses ordered operands to remove duplicates, subtraction is non-negative, and decimal addition uses three digits after the decimal point. Train on the training split, choose checkpoints using validation exact match, and report held-out test exact match. The standard reusable evaluator reads prediction artifacts from `checkpoints/*/predictions.jsonl` and writes `scoring/scores.json`.
+## Baselines
+
+The paper compares single-token numeric representations against digit-wise tokenization (each digit a token), subword tokenization, a continuous-value numeric encoding (xVal) and fine-tuned pretrained LLMs. At these training budgets, digit-level tokenization does not learn the tasks.

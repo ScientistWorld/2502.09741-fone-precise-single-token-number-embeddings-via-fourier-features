@@ -2,16 +2,18 @@
 
 ## Research Problem
 
-The benchmark studies compact numerical representations for neural sequence models on exact arithmetic. The goal is to improve how numbers are embedded, processed, and decoded so that arithmetic can be solved accurately with short numeric sequences.
+The benchmark studies compact numerical representations for neural sequence models on exact arithmetic: each number enters the model as a single token, and the model must learn exact multi-digit arithmetic from a small, fixed set of examples within a fixed parameter budget.
 
 ## Directional Focus
 
-The benchmark focuses on learned neural systems that keep numeric inputs compact while preserving exact arithmetic behavior. Improvements should address this representation-learning problem rather than bypassing it with external tools.
+Improve how numbers are embedded, processed and decoded so that a learned model gets more held-out answers exactly right at the same data and model budget. This matters most where current single-token approaches still fall short: learning from very few examples (subtraction with 3,200 examples) and harder operations (4-digit multiplication).
 
 ## Approach Scope
 
-Scientists may change how numeric values are represented, how training data is scheduled, or how the sequence model processes compact numeric inputs, as long as the system remains a learned neural sequence model for direct numeric prediction.
+You may change the numeric input representation (as long as each number is one token), the architecture within the parameter cap, the output and decoding scheme, the training objective, the optimisation schedule, regularisation, and how the fixed training examples are ordered or weighted.
 
 ## Out of Bounds
 
-Do not replace the learned arithmetic model with a symbolic calculator, parser-executor, retrieval table, program synthesis system, or hand-coded arithmetic routine. Do not switch to a much larger pretrained model whose gains mainly come from external pretraining rather than the numeric representation under study.
+- Replacing the learned model with a symbolic calculator, parser-executor, lookup table, program synthesis, or any hand-coded arithmetic routine. This includes such logic hidden inside a model's forward pass.
+- Training on anything except the canonical training examples.
+- Pretrained models, models above the parameter cap, or expanding numbers into multiple tokens.

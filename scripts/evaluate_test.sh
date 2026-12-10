@@ -1,15 +1,7 @@
 #!/bin/bash
-# Method-agnostic held-out evaluator. Reads run artifacts and writes scoring/scores_test.json.
-
+# Held-out evaluator (takes no arguments). Runs every checkpoints/<method>/predict.sh
+# on held-out prompts of every scored task and writes scoring/scores_test.json.
 set -e
-
-cd /home/user
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mkdir -p scoring
-
-if [[ $# -gt 0 && "$1" != --* ]]; then
-  artifact_root="$1"
-  shift
-  python eval/test/evaluate.py --artifact-root "$artifact_root" --out scoring/scores_test.json "$@"
-else
-  python eval/test/evaluate.py --out scoring/scores_test.json "$@"
-fi
+python eval/test/evaluate.py --out scoring/scores_test.json

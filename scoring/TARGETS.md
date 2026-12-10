@@ -1,21 +1,29 @@
 # Evaluation Targets
 
-## Primary: decimal_addition_core
+All targets are measured by `bash scripts/evaluate_test.sh` (held-out prompts) and, during development, `bash scripts/evaluate_train.sh` (public development prompts). See `briefing/evaluation.md` for the submission contract (`checkpoints/<name>/predict.sh`).
 
-Tests whether a trained system can produce exact answers for multi-digit decimal addition.
-- **Metric**: `exact_match_accuracy` (higher is better)
-- **Run**: `bash scripts/evaluate.sh`
+## decimal_addition_core (weight 0.4)
 
-## Secondary: subtraction_core and multiplication_core
+6-digit decimal addition learned from the fixed 6,400 training examples.
+- **Primary metric**: `exact_match_accuracy` (higher is better)
+- **Also scored**: `operation_stress_accuracy`, `digit_accuracy` (higher is better)
 
-Tests whether the same compact numeric representation transfers to additional arithmetic operations reported in Table 1.
-- **Metric**: `exact_match_accuracy` (higher is better)
-- **Run**: `bash scripts/evaluate.sh`
+## subtraction_low_data (weight 0.2)
 
-## Constraints
+5-digit subtraction learned from only the fixed 3,200 training examples.
+- **Primary metric**: `exact_match_accuracy` (higher is better)
+- **Also scored**: `operation_stress_accuracy`, `digit_accuracy` (higher is better)
 
-Tests whether high arithmetic accuracy is achieved without expanding each number into many tokens or scaling model/data resources.
-- **Metrics**: `tokens_per_number`, `param_count_M`, and `train_size` (lower is better)
-- **Run**: `bash scripts/evaluate.sh`
+## multiplication_4digit (weight 0.4)
 
-Scaled diagnostics may be recorded in `scoring/diagnostic_scores.json`, but they are not formal optimization targets unless the paper reports comparable reference numbers.
+4-digit multiplication learned from the fixed 720,000 training examples.
+- **Primary metric**: `exact_match_accuracy` (higher is better)
+- **Also scored**: `operation_stress_accuracy`, `digit_accuracy` (higher is better)
+
+## Constraints (all experiments)
+
+- **Model size**: `param_count_M` is measured from the submission's tensor files. A task above 14.6M parameters is scored as failed.
+- **Training data**: only the task's canonical training examples (validation examples for model selection only).
+- **Numeric input**: each number reaches the model as one input token.
+
+The training-data and one-token constraints cannot be measured from the answers. They are checked separately (see `CONSTRAINTS.md`).

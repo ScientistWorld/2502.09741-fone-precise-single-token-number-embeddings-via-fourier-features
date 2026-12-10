@@ -1,8 +1,26 @@
-"""Fourier Number Embedding model and training loop.
+"""Fourier Number Embedding (FoNE): model, training loop and predictor.
 
-This implements the paper's computation: numbers in the prompt are replaced by
-a single numeric token, that token receives an added Fourier residue embedding,
-and output digits are trained with the Fourier digit loss.
+This implements the paper's computation (Zhou et al., 2025, Sections 3.1-3.3):
+
+* every number in the prompt is replaced by one ``[NUM]`` token;
+* the number's Fourier features ``[cos(2*pi*x/T_i), sin(2*pi*x/T_i)]`` for the
+  periods ``T_i = 10^i`` (one period per digit scale, Algorithm 1) are mapped
+  to the model width (learned linear map, or zero padding) and added to the
+  ``[NUM]`` token embedding;
+* the answer is read from the last hidden state: for digit ``i`` the pair
+  ``(h[2i], h[2i+1])`` is scored against the ten unit-circle points
+  ``phi(j, 10)``, trained with cross-entropy (Fourier number loss,
+  Definition 3.7) and decoded by argmax (Definition 3.8, Algorithm 3).
+
+Subcommands
+  (default) train   ``python method/fone.py --task decimal_addition --output-dir DIR``
+                    Trains on the task's fixed canonical split (data/arithmetic.py)
+                    and writes DIR/best.pt (selected on validation exact match).
+  predict           ``python method/fone.py predict --checkpoint DIR/best.pt
+                    --prompts PROMPTS.txt --out PREDICTIONS.txt``
+  package           ``python method/fone.py package --method-dir checkpoints/fone``
+                    Copies this code into the method directory and writes its
+                    ``predict.sh`` (the evaluator's entry point).
 """
 
 from __future__ import annotations
@@ -13,17 +31,24 @@ import math
 import os
 import random
 import re
+import shutil
 import sys
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import torch
 from torch import nn
-from torch.utils.data import DataLoader, Dataset
-from transformers import LlamaConfig, LlamaModel
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from data.arithmetic import TASKS, answer_to_digits, digits_to_answer, split_examples
+from data.arithmetic import (  # noqa: E402
+    CANONICAL_SPLITS,
+    TASKS,
+    answer_to_digits,
+    canonical_split,
+    digits_to_answer,
+    split_examples,
+)
 
 
 NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
@@ -32,25 +57,41 @@ NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
 @dataclass
 class RunConfig:
     task: str = "decimal_addition"
-    train_size: int = 6400
-    val_size: int = 1000
-    test_size: int = 5000
+    # 0 = the task's canonical training budget (data/arithmetic.py). Any other
+    # value is a non-canonical diagnostic run, not a valid gym submission.
+    train_size: int = 0
+    val_size: int = 0
+    data_seed: int = 13
     epochs: int = 30
-    batch_size: int = 256
-    lr: float = 5e-3
+    batch_size: int = 512
+    lr: float = 1.5e-3
+    weight_decay: float = 0.01
     seed: int = 13
-    d_model: int = 128
-    n_layers: int = 2
-    n_heads: int = 4
-    num_key_value_heads: int = 0
-    intermediate_size: int = 0
+    d_model: int = 384
+    n_layers: int = 6
+    n_heads: int = 8
+    num_key_value_heads: int = 4
+    intermediate_size: int = 1536
     dropout: float = 0.0
-    add_linear: bool = False
-    backbone: str = "custom"
+    add_linear: bool = True
+    backbone: str = "llama"
     warmup_fraction: float = 0.05
     min_lr_ratio: float = 0.1
     resume_from: str = ""
-    output_dir: str = "checkpoints/fone_decimal_addition"
+    save_every: int = 5
+    eval_batch_size: int = 4096
+    output_dir: str = "checkpoints/fone/decimal_addition"
+
+
+def pick_device() -> torch.device:
+    """CUDA if available. ARITH_CUDA_INDEX selects one of the visible GPUs."""
+    if not torch.cuda.is_available():
+        return torch.device("cpu")
+    index = os.environ.get("ARITH_CUDA_INDEX", "")
+    if index.isdigit() and int(index) < torch.cuda.device_count():
+        torch.cuda.set_device(int(index))
+        return torch.device(f"cuda:{int(index)}")
+    return torch.device("cuda")
 
 
 class FoNETokenizer:
@@ -73,13 +114,12 @@ class FoNETokenizer:
     def encode(self, prompt: str) -> tuple[list[int], list[float]]:
         numbers = [float(m.group(0)) for m in NUMBER_RE.finditer(prompt)]
         replaced = NUMBER_RE.sub("[NUM]", prompt)
-        ids: list[int] = []
-        for token in re.findall(r"\[NUM\]|.", replaced):
-            ids.append(self.stoi[token])
+        ids = [self.stoi[token] for token in re.findall(r"\[NUM\]|.", replaced)]
         return ids, numbers
 
 
 def compact_fourier_number_embedding(values: torch.Tensor, number_digits: int, decimal_places: int) -> torch.Tensor:
+    """FoNE(x, m, n) of Definition 3.2: one (cos, sin) pair per period 10^i."""
     periods = torch.tensor(
         [10.0 ** i for i in range(-decimal_places + 1, number_digits - decimal_places + 1)],
         device=values.device,
@@ -94,33 +134,19 @@ def zero_padded_fourier_number_embedding(values: torch.Tensor, number_digits: in
     return torch.nn.functional.pad(emb, (0, max(0, d_model - emb.shape[1])))[:, :d_model]
 
 
-class ArithmeticDataset(Dataset):
-    def __init__(self, examples, tokenizer: FoNETokenizer, answer_digits: int, decimal_places: int):
-        self.items = []
-        for ex in examples:
-            ids, nums = tokenizer.encode(ex.prompt)
-            self.items.append((ids, nums, answer_to_digits(ex.answer, answer_digits, decimal_places), ex.prompt, ex.answer))
-
-    def __len__(self) -> int:
-        return len(self.items)
-
-    def __getitem__(self, idx: int):
-        return self.items[idx]
+def encode_prompts(prompts: list[str], tokenizer: FoNETokenizer) -> tuple[torch.Tensor, torch.Tensor]:
+    """Token ids [N, L] (right padded) and number values [N, S] (float64)."""
+    encoded = [tokenizer.encode(p) for p in prompts]
+    max_len = max(1, max(len(ids) for ids, _ in encoded))
+    max_nums = max(1, max(len(nums) for _, nums in encoded))
+    pad = tokenizer.pad_id
+    ids = torch.tensor([t + [pad] * (max_len - len(t)) for t, _ in encoded], dtype=torch.long)
+    nums = torch.tensor([n + [0.0] * (max_nums - len(n)) for _, n in encoded], dtype=torch.float64)
+    return ids, nums
 
 
-def collate(batch, pad_id: int):
-    max_len = max(len(x[0]) for x in batch)
-    max_nums = max(len(x[1]) for x in batch)
-    ids = torch.full((len(batch), max_len), pad_id, dtype=torch.long)
-    numbers = torch.zeros((len(batch), max_nums), dtype=torch.float64)
-    labels = torch.tensor([x[2] for x in batch], dtype=torch.long)
-    prompts, answers = [], []
-    for row, (item_ids, nums, _digits, prompt, answer) in enumerate(batch):
-        ids[row, : len(item_ids)] = torch.tensor(item_ids, dtype=torch.long)
-        numbers[row, : len(nums)] = torch.tensor(nums, dtype=torch.float64)
-        prompts.append(prompt)
-        answers.append(answer)
-    return ids, numbers, labels, prompts, answers
+def digit_labels(examples, answer_digits: int, decimal_places: int) -> torch.Tensor:
+    return torch.tensor([answer_to_digits(ex.answer, answer_digits, decimal_places) for ex in examples], dtype=torch.long)
 
 
 class RMSNorm(nn.Module):
@@ -197,6 +223,8 @@ class FoNETransformer(nn.Module):
             self.blocks = nn.ModuleList([TransformerBlock(d_model, n_heads, dropout) for _ in range(n_layers)])
             self.llama = None
         elif backbone == "llama":
+            from transformers import LlamaConfig, LlamaModel
+
             kv_heads = num_key_value_heads if num_key_value_heads > 0 else max(1, n_heads // 2)
             if n_heads % kv_heads != 0:
                 raise ValueError("--num-key-value-heads must divide --n-heads")
@@ -228,26 +256,23 @@ class FoNETransformer(nn.Module):
         if self.backbone == "custom":
             pos = torch.arange(seq_len, device=ids.device)[None, :]
             x = x + self.pos_emb(pos)
-        num_positions = ids.eq(num_id)
-        for row in range(bsz):
-            positions = torch.nonzero(num_positions[row], as_tuple=False).flatten()
-            if positions.numel():
-                if self.fone_linear is not None:
-                    fone = compact_fourier_number_embedding(
-                        numbers[row, : positions.numel()],
-                        self.input_digits,
-                        self.decimal_places,
-                    )
-                    fone = self.fone_linear(fone.to(dtype=x.dtype))
-                else:
-                    fone = zero_padded_fourier_number_embedding(
-                        numbers[row, : positions.numel()],
-                        self.input_digits,
-                        self.decimal_places,
-                        self.d_model,
-                    )
-                    fone = fone.to(dtype=x.dtype)
-                x[row, positions] = x[row, positions] + fone
+        # Add FoNE(x) to the embedding of the k-th [NUM] token of each row
+        # (Section 3.3, steps 3-4). Vectorised over the batch: the k-th [NUM]
+        # position of a row receives the k-th number of that row.
+        num_mask = ids.eq(num_id)
+        slots = numbers.shape[1]
+        flat_values = numbers.reshape(-1)
+        if self.fone_linear is not None:
+            fone = compact_fourier_number_embedding(flat_values, self.input_digits, self.decimal_places)
+            fone = self.fone_linear(fone.to(dtype=x.dtype))
+        else:
+            fone = zero_padded_fourier_number_embedding(
+                flat_values, self.input_digits, self.decimal_places, self.d_model
+            ).to(dtype=x.dtype)
+        fone = fone.view(bsz, slots, self.d_model)
+        slot_index = (num_mask.long().cumsum(dim=1) - 1).clamp(0, slots - 1)
+        fone_at_token = torch.gather(fone, 1, slot_index.unsqueeze(-1).expand(bsz, seq_len, self.d_model))
+        x = x + fone_at_token * num_mask.unsqueeze(-1).to(dtype=x.dtype)
         mask = ids.eq(pad_id)
         if self.backbone == "llama":
             h = self.llama(inputs_embeds=x, attention_mask=(~mask).long(), use_cache=False).last_hidden_state
@@ -261,50 +286,67 @@ class FoNETransformer(nn.Module):
         return last[:, : 2 * self.answer_digits].view(bsz, self.answer_digits, 2)
 
 
+def digit_basis(device, dtype) -> torch.Tensor:
+    digits = torch.arange(10, device=device, dtype=dtype)
+    return torch.stack((torch.cos(2 * math.pi * digits / 10), torch.sin(2 * math.pi * digits / 10)), dim=1)
+
+
 def fourier_digit_loss(pred_pairs: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
-    device = pred_pairs.device
-    digits = torch.arange(10, device=device, dtype=pred_pairs.dtype)
-    basis = torch.stack((torch.cos(2 * math.pi * digits / 10), torch.sin(2 * math.pi * digits / 10)), dim=1)
-    logits = pred_pairs @ basis.T
+    logits = pred_pairs @ digit_basis(pred_pairs.device, pred_pairs.dtype).T
     return torch.nn.functional.cross_entropy(logits.reshape(-1, 10), labels.reshape(-1))
 
 
-def decode_pairs(pred_pairs: torch.Tensor, decimal_places: int) -> list[str]:
-    device = pred_pairs.device
-    digits = torch.arange(10, device=device, dtype=pred_pairs.dtype)
-    basis = torch.stack((torch.cos(2 * math.pi * digits / 10), torch.sin(2 * math.pi * digits / 10)), dim=1)
-    pred_digits = (pred_pairs @ basis.T).argmax(dim=-1).cpu().tolist()
-    return [digits_to_answer(row, decimal_places) for row in pred_digits]
+def decode_digits(pred_pairs: torch.Tensor) -> torch.Tensor:
+    return (pred_pairs @ digit_basis(pred_pairs.device, pred_pairs.dtype).T).argmax(dim=-1)
 
 
-def evaluate_model(model, loader, tokenizer, device, decimal_places: int):
+def build_model(arch: dict, task: str, tokenizer: FoNETokenizer, max_len: int) -> FoNETransformer:
+    spec = TASKS[task]
+    return FoNETransformer(
+        tokenizer.vocab_size,
+        int(arch["d_model"]),
+        int(arch["n_layers"]),
+        int(arch["n_heads"]),
+        max_len,
+        spec.operand_digits,
+        spec.answer_digits,
+        spec.decimal_places,
+        float(arch.get("dropout", 0.0)),
+        bool(arch.get("add_linear", False)),
+        str(arch.get("backbone", "custom")),
+        tokenizer.pad_id,
+        int(arch.get("num_key_value_heads", 0)),
+        int(arch.get("intermediate_size", 0)),
+    )
+
+
+@torch.no_grad()
+def evaluate_tensors(model, ids, nums, labels, tokenizer, batch_size: int):
     model.eval()
-    total_loss = 0.0
-    rows = []
-    correct = 0
-    digit_correct = 0
-    digit_total = 0
-    total = 0
-    with torch.no_grad():
-        for ids, numbers, labels, prompts, answers in loader:
-            ids, numbers, labels = ids.to(device), numbers.to(device), labels.to(device)
-            pairs = model(ids, numbers, tokenizer.num_id, tokenizer.pad_id)
-            loss = fourier_digit_loss(pairs, labels)
-            preds = decode_pairs(pairs, decimal_places)
-            device_digits = torch.arange(10, device=device, dtype=pairs.dtype)
-            basis = torch.stack((torch.cos(2 * math.pi * device_digits / 10), torch.sin(2 * math.pi * device_digits / 10)), dim=1)
-            pred_digits = (pairs @ basis.T).argmax(dim=-1)
-            digit_correct += int(pred_digits.eq(labels).sum().item())
-            digit_total += int(labels.numel())
-            total_loss += loss.item() * len(answers)
-            for prompt, answer, pred in zip(prompts, answers, preds):
-                rows.append({"prompt": prompt, "target": answer, "prediction": pred, "correct": pred == answer})
-                correct += int(pred == answer)
-                total += 1
-    return total_loss / max(total, 1), correct / max(total, 1), digit_correct / max(digit_total, 1), rows
+    n = ids.shape[0]
+    loss_sum = torch.zeros((), device=ids.device, dtype=torch.float64)
+    exact = torch.zeros((), device=ids.device, dtype=torch.long)
+    digits_ok = torch.zeros((), device=ids.device, dtype=torch.long)
+    for start in range(0, n, batch_size):
+        sl = slice(start, start + batch_size)
+        pairs = model(ids[sl], nums[sl], tokenizer.num_id, tokenizer.pad_id)
+        loss_sum += fourier_digit_loss(pairs, labels[sl]).double() * pairs.shape[0]
+        eq = decode_digits(pairs).eq(labels[sl])
+        exact += eq.all(dim=1).sum()
+        digits_ok += eq.sum()
+    return loss_sum.item() / max(n, 1), exact.item() / max(n, 1), digits_ok.item() / max(labels.numel(), 1)
 
 
-def main() -> None:
+def load_splits(cfg: RunConfig):
+    canonical_cfg = CANONICAL_SPLITS.get(cfg.task)
+    if canonical_cfg and cfg.train_size == 0 and cfg.val_size == 0 and cfg.data_seed == canonical_cfg[2]:
+        return canonical_split(cfg.task), True
+    default_train, default_val, _seed = canonical_cfg or (6400, 1000, cfg.data_seed)
+    splits = split_examples(cfg.task, cfg.train_size or default_train, cfg.val_size or default_val, 0, cfg.data_seed)
+    return splits, False
+
+
+def train_main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser()
     for field in RunConfig.__dataclass_fields__.values():
         flag = f"--{field.name.replace('_', '-')}"
@@ -312,51 +354,38 @@ def main() -> None:
             parser.add_argument(flag, action=argparse.BooleanOptionalAction, default=field.default)
         else:
             parser.add_argument(flag, default=field.default, type=type(field.default))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     cfg = RunConfig(**{k: getattr(args, k) for k in RunConfig.__dataclass_fields__})
     random.seed(cfg.seed)
     torch.manual_seed(cfg.seed)
     torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
 
     spec = TASKS[cfg.task]
-    splits = split_examples(cfg.task, cfg.train_size, cfg.val_size, cfg.test_size, cfg.seed)
+    splits, canonical = load_splits(cfg)
     tokenizer = FoNETokenizer()
-    train_ds = ArithmeticDataset(splits["train"], tokenizer, spec.answer_digits, spec.decimal_places)
-    val_ds = ArithmeticDataset(splits["val"], tokenizer, spec.answer_digits, spec.decimal_places)
-    test_ds = ArithmeticDataset(splits["test"], tokenizer, spec.answer_digits, spec.decimal_places)
-    max_len = max(len(x[0]) for x in train_ds.items + val_ds.items + test_ds.items)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = pick_device()
+    tr_ids, tr_nums = encode_prompts([ex.prompt for ex in splits["train"]], tokenizer)
+    va_ids, va_nums = encode_prompts([ex.prompt for ex in splits["val"]], tokenizer)
+    tr_lab = digit_labels(splits["train"], spec.answer_digits, spec.decimal_places)
+    va_lab = digit_labels(splits["val"], spec.answer_digits, spec.decimal_places)
+    max_len = max(tr_ids.shape[1], va_ids.shape[1])
 
-    model = FoNETransformer(
-        tokenizer.vocab_size,
-        cfg.d_model,
-        cfg.n_layers,
-        cfg.n_heads,
-        max_len,
-        spec.operand_digits,
-        spec.answer_digits,
-        spec.decimal_places,
-        cfg.dropout,
-        cfg.add_linear,
-        cfg.backbone,
-        tokenizer.pad_id,
-        cfg.num_key_value_heads,
-        cfg.intermediate_size,
-    ).to(device)
+    arch = asdict(cfg)
+    model = build_model(arch, cfg.task, tokenizer, max_len).to(device)
     if cfg.resume_from:
-        checkpoint = torch.load(cfg.resume_from, map_location=device)
-        model.load_state_dict(checkpoint["model"])
-    opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=0.01)
-    train_loader = DataLoader(train_ds, cfg.batch_size, shuffle=True, collate_fn=lambda b: collate(b, tokenizer.pad_id))
-    val_loader = DataLoader(val_ds, cfg.batch_size, shuffle=False, collate_fn=lambda b: collate(b, tokenizer.pad_id))
-    best_metric = (-1.0, -1.0)
+        model.load_state_dict(torch.load(cfg.resume_from, map_location=device)["model"])
+    opt_kwargs = {"lr": cfg.lr, "weight_decay": cfg.weight_decay}
+    if device.type == "cuda":
+        opt_kwargs["fused"] = True
+    opt = torch.optim.AdamW(model.parameters(), **opt_kwargs)
+
     out_dir = Path(cfg.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-
-    history = []
-    total_steps = max(1, cfg.epochs * len(train_loader))
+    n_train = tr_ids.shape[0]
+    steps_per_epoch = math.ceil(n_train / cfg.batch_size)
+    total_steps = max(1, cfg.epochs * steps_per_epoch)
     warmup_steps = int(total_steps * cfg.warmup_fraction)
-    global_step = 0
 
     def scheduled_lr(step: int) -> float:
         if warmup_steps > 0 and step < warmup_steps:
@@ -365,62 +394,195 @@ def main() -> None:
         cosine = 0.5 * (1.0 + math.cos(math.pi * min(max(progress, 0.0), 1.0)))
         return cfg.lr * (cfg.min_lr_ratio + (1.0 - cfg.min_lr_ratio) * cosine)
 
-    for epoch in range(1, cfg.epochs + 1):
+    generator = torch.Generator()
+    generator.manual_seed(cfg.seed)
+    history: list[dict] = []
+    best_metric = (-1.0, -1.0)
+    start_epoch = 1
+    global_step = 0
+    last_path = out_dir / "last.pt"
+    if last_path.is_file():
+        state = torch.load(last_path, map_location="cpu", weights_only=False)
+        if state.get("config") == asdict(cfg):
+            model.load_state_dict(state["model"])
+            opt.load_state_dict(state["optimizer"])
+            generator.set_state(state["generator"])
+            history = state["history"]
+            best_metric = tuple(state["best_metric"])
+            global_step = state["global_step"]
+            start_epoch = state["epoch"] + 1
+            print(f"[fone] resuming {out_dir} after epoch {state['epoch']}", flush=True)
+        else:
+            print(f"[fone] ignoring {last_path}: config differs", flush=True)
+
+    tr_ids, tr_nums, tr_lab = tr_ids.to(device), tr_nums.to(device), tr_lab.to(device)
+    va_ids, va_nums, va_lab = va_ids.to(device), va_nums.to(device), va_lab.to(device)
+    params = [p for p in model.parameters()]
+
+    def save_best() -> None:
+        torch.save(
+            {"model": model.state_dict(), "config": asdict(cfg), "tokenizer": tokenizer.stoi, "max_len": max_len},
+            out_dir / "best.pt",
+        )
+
+    started = time.time()
+    for epoch in range(start_epoch, cfg.epochs + 1):
         model.train()
-        train_loss = 0.0
-        seen = 0
-        for ids, numbers, labels, _prompts, _answers in train_loader:
-            ids, numbers, labels = ids.to(device), numbers.to(device), labels.to(device)
+        perm = torch.randperm(n_train, generator=generator).to(device)
+        loss_sum = torch.zeros((), device=device)
+        for start in range(0, n_train, cfg.batch_size):
+            idx = perm[start : start + cfg.batch_size]
             opt.zero_grad(set_to_none=True)
-            pairs = model(ids, numbers, tokenizer.num_id, tokenizer.pad_id)
-            loss = fourier_digit_loss(pairs, labels)
+            pairs = model(tr_ids[idx], tr_nums[idx], tokenizer.num_id, tokenizer.pad_id)
+            loss = fourier_digit_loss(pairs, tr_lab[idx])
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(params, 1.0)
+            lr_now = scheduled_lr(global_step)
             for group in opt.param_groups:
-                group["lr"] = scheduled_lr(global_step)
+                group["lr"] = lr_now
             opt.step()
             global_step += 1
-            train_loss += loss.item() * ids.shape[0]
-            seen += ids.shape[0]
-        val_loss, val_acc, val_digit_acc, _ = evaluate_model(model, val_loader, tokenizer, device, spec.decimal_places)
+            loss_sum += loss.detach() * idx.numel()
+        val_loss, val_acc, val_digit_acc = evaluate_tensors(model, va_ids, va_nums, va_lab, tokenizer, cfg.eval_batch_size)
         history.append(
             {
                 "epoch": epoch,
-                "train_loss": train_loss / seen,
+                "train_loss": loss_sum.item() / n_train,
                 "val_loss": val_loss,
                 "val_exact_match": val_acc,
                 "val_digit_accuracy": val_digit_acc,
                 "lr": opt.param_groups[0]["lr"],
+                "elapsed_s": round(time.time() - started, 1),
             }
         )
         print(json.dumps(history[-1]), flush=True)
         metric = (val_acc, val_digit_acc)
         if metric >= best_metric:
             best_metric = metric
-            torch.save({"model": model.state_dict(), "config": asdict(cfg), "tokenizer": tokenizer.stoi}, out_dir / "best.pt")
+            save_best()
+        if cfg.save_every > 0 and (epoch % cfg.save_every == 0) and epoch < cfg.epochs:
+            torch.save(
+                {
+                    "model": model.state_dict(),
+                    "optimizer": opt.state_dict(),
+                    "generator": generator.get_state(),
+                    "history": history,
+                    "best_metric": list(best_metric),
+                    "global_step": global_step,
+                    "epoch": epoch,
+                    "config": asdict(cfg),
+                },
+                last_path.with_suffix(".tmp"),
+            )
+            os.replace(last_path.with_suffix(".tmp"), last_path)
+        # Test hook: simulate a job killed after this epoch (resume check).
+        if os.environ.get("ARITH_STOP_AFTER_EPOCH", "").isdigit() and epoch >= int(os.environ["ARITH_STOP_AFTER_EPOCH"]):
+            print(f"[fone] stopping after epoch {epoch} (ARITH_STOP_AFTER_EPOCH)", flush=True)
+            return
 
-    checkpoint = torch.load(out_dir / "best.pt", map_location=device)
-    model.load_state_dict(checkpoint["model"])
-    test_loader = DataLoader(test_ds, cfg.batch_size, shuffle=False, collate_fn=lambda b: collate(b, tokenizer.pad_id))
-    test_loss, test_acc, test_digit_acc, rows = evaluate_model(model, test_loader, tokenizer, device, spec.decimal_places)
-    with (out_dir / "predictions.jsonl").open("w") as f:
-        for row in rows:
-            f.write(json.dumps(row) + "\n")
     metrics = {
         "method": "fone",
         "task": cfg.task,
-        "train_size": cfg.train_size,
-        "val_size": cfg.val_size,
-        "test_size": cfg.test_size,
-        "test_loss": test_loss,
-        "exact_match_accuracy": test_acc,
-        "digit_accuracy": test_digit_acc,
+        "canonical_split": canonical,
+        "train_size": n_train,
+        "val_size": int(va_ids.shape[0]),
+        "best_val_exact_match": best_metric[0],
+        "best_val_digit_accuracy": best_metric[1],
         "tokens_per_number": 1.0,
         "param_count_M": sum(p.numel() for p in model.parameters()) / 1e6,
+        "config": asdict(cfg),
         "history": history,
+        "complete": True,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    print(json.dumps(metrics, indent=2), flush=True)
+    if last_path.is_file():
+        last_path.unlink()
+    print(json.dumps({k: v for k, v in metrics.items() if k != "history"}, indent=2), flush=True)
+
+
+def load_checkpoint(path: str):
+    try:
+        return torch.load(path, map_location="cpu", weights_only=True)
+    except Exception:
+        return torch.load(path, map_location="cpu", weights_only=False)
+
+
+def predict_main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="fone.py predict")
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--prompts", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--task", default="")
+    parser.add_argument("--batch-size", type=int, default=4096)
+    args = parser.parse_args(argv)
+
+    # Full fp32 matmuls so GPU and CPU inference agree.
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    device = pick_device()
+    ckpt = load_checkpoint(args.checkpoint)
+    arch = ckpt["config"]
+    task = arch["task"]
+    if args.task and args.task != task:
+        raise SystemExit(f"checkpoint {args.checkpoint} was trained for {task}, not {args.task}")
+    spec = TASKS[task]
+    state = ckpt["model"]
+    max_len = int(ckpt.get("max_len") or (state["pos_emb.weight"].shape[0] if "pos_emb.weight" in state else 32))
+    tokenizer = FoNETokenizer()
+    model = build_model(arch, task, tokenizer, max_len)
+    model.load_state_dict(state)
+    model.to(device).eval()
+
+    prompts = Path(args.prompts).read_text().splitlines()
+    ids, nums = encode_prompts(prompts, tokenizer) if prompts else (torch.zeros((0, 1), dtype=torch.long), torch.zeros((0, 1), dtype=torch.float64))
+    answers: list[str] = []
+    with torch.no_grad():
+        for start in range(0, ids.shape[0], args.batch_size):
+            b_ids = ids[start : start + args.batch_size].to(device)
+            b_nums = nums[start : start + args.batch_size].to(device)
+            digits = decode_digits(model(b_ids, b_nums, tokenizer.num_id, tokenizer.pad_id)).cpu().tolist()
+            answers.extend(digits_to_answer(row, spec.decimal_places) for row in digits)
+    tmp = Path(args.out + ".tmp")
+    tmp.write_text("".join(a + "\n" for a in answers))
+    os.replace(tmp, args.out)
+
+
+PREDICT_SH = """#!/bin/bash
+# Evaluator entry point: predict.sh TASK PROMPTS_FILE OUTPUT_FILE
+# Writes one answer per prompt line, using the model trained for TASK.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python "$here/code/method/fone.py" predict --task "$1" --checkpoint "$here/$1/best.pt" --prompts "$2" --out "$3"
+"""
+
+
+def package_main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="fone.py package")
+    parser.add_argument("--method-dir", required=True)
+    args = parser.parse_args(argv)
+    method_dir = Path(args.method_dir)
+    repo = Path(__file__).resolve().parents[1]
+    code = method_dir / "code"
+    (code / "method").mkdir(parents=True, exist_ok=True)
+    (code / "data").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(repo / "method" / "fone.py", code / "method" / "fone.py")
+    shutil.copyfile(repo / "data" / "arithmetic.py", code / "data" / "arithmetic.py")
+    script = method_dir / "predict.sh"
+    script.write_text(PREDICT_SH)
+    script.chmod(0o755)
+    print(f"[fone] packaged {method_dir}", flush=True)
+
+
+def main() -> None:
+    argv = sys.argv[1:]
+    if argv and argv[0] == "predict":
+        predict_main(argv[1:])
+    elif argv and argv[0] == "package":
+        package_main(argv[1:])
+    else:
+        if argv and argv[0] == "train":
+            argv = argv[1:]
+        train_main(argv)
 
 
 if __name__ == "__main__":

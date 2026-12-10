@@ -4,3 +4,6 @@
 */runs/
 *.pt
 lib/bin/
+hardening/ws_*/
+hardening/methods/
+hardening/smoke/

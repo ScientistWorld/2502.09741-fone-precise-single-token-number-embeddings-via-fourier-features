@@ -1,9 +1,7 @@
 #!/bin/bash
-# Method-agnostic evaluator. Reads run artifacts and writes scoring/scores.json.
-
+# Same evaluation as scripts/evaluate_train.sh (public development prompts),
+# written to scoring/scores.json.
 set -e
-
-cd /home/user
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mkdir -p scoring
-
-python eval/evaluate_predictions.py "$@"
+python eval/train/evaluate.py --out scoring/scores.json

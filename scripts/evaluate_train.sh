@@ -1,15 +1,7 @@
 #!/bin/bash
-# Method-agnostic train-slice evaluator. Reads run artifacts and writes scoring/scores_train.json.
-
+# Development evaluator. Runs every checkpoints/<method>/predict.sh on the public
+# development prompts of every scored task and writes scoring/scores_train.json.
 set -e
-
-cd /home/user
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mkdir -p scoring
-
-if [[ $# -gt 0 && "$1" != --* ]]; then
-  artifact_root="$1"
-  shift
-  python eval/train/evaluate.py --artifact-root "$artifact_root" --out scoring/scores_train.json "$@"
-else
-  python eval/train/evaluate.py --out scoring/scores_train.json "$@"
-fi
+python eval/train/evaluate.py --out scoring/scores_train.json

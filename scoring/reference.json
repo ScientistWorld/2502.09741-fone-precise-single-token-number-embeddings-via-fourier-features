@@ -1,20 +1,144 @@
 {
+  "_note": "Scaled setup. Model: the paper's Table 6 configuration 6 (hidden 384, intermediate 1536, 6 layers, 8 heads, 4 KV heads) with a 7-symbol vocabulary, 13.28M parameters; the paper's 37.55M also counts its Llama-3.2 tokenizer embedding table. Training: AdamW lr 1.5e-3, 5% warmup, cosine to 0.1x, batch 512 (paper: lr 5e-3, batch 512, 100 epochs); 500 epochs for decimal addition and subtraction, 100 for 4-digit multiplication. Training budgets: decimal addition 6,400 examples (the paper's headline setting), subtraction 3,200 (a point of the paper's Figure 3(b) data-size sweep; the paper's Table 1 subtraction row used 720,000), 4-digit multiplication 720,000 (Table 4). Held-out sets: 200,000 prompts per task, drawn by the evaluator and disjoint from the training and validation pairs. Values marked 'figure' are read from the paper's plots and are approximate.",
+  "_paper_reported": {
+    "subtraction_table1_720k_train": {
+      "fone": {
+        "type": "proposed",
+        "exact_match_accuracy": 1.0,
+        "tokens_per_number": 1.0,
+        "param_count_M": 37.55,
+        "train_size": 720000,
+        "test_size": 200000
+      },
+      "digitwise": {
+        "type": "baseline",
+        "exact_match_accuracy": 0.9971,
+        "tokens_per_number": 5.0,
+        "param_count_M": 37.55,
+        "train_size": 720000,
+        "test_size": 200000
+      },
+      "subword": {
+        "type": "baseline",
+        "exact_match_accuracy": 0.9166,
+        "tokens_per_number": 2.0,
+        "param_count_M": 37.55,
+        "train_size": 720000,
+        "test_size": 200000
+      },
+      "xval": {
+        "type": "baseline",
+        "exact_match_accuracy": 0.0341,
+        "tokens_per_number": 1.0,
+        "param_count_M": 37.55,
+        "train_size": 720000,
+        "test_size": 200000
+      }
+    },
+    "multiplication_3digit_table1_360k_train": {
+      "fone": {
+        "type": "proposed",
+        "exact_match_accuracy": 0.9856,
+        "tokens_per_number": 1.0,
+        "param_count_M": 37.55,
+        "train_size": 360000,
+        "test_size": 100000
+      },
+      "digitwise": {
+        "type": "baseline",
+        "exact_match_accuracy": 0.8121,
+        "tokens_per_number": 8.0,
+        "param_count_M": 37.55,
+        "train_size": 360000,
+        "test_size": 100000
+      },
+      "subword": {
+        "type": "baseline",
+        "exact_match_accuracy": 0.0805,
+        "tokens_per_number": 3.0,
+        "param_count_M": 37.55,
+        "train_size": 360000,
+        "test_size": 100000
+      },
+      "xval": {
+        "type": "baseline",
+        "exact_match_accuracy": 0.0,
+        "tokens_per_number": 1.0,
+        "param_count_M": 37.55,
+        "train_size": 360000,
+        "test_size": 100000
+      }
+    },
+    "decimal_addition_figure2a_fone_by_train_size": {
+      "800": 0.015,
+      "1600": 0.15,
+      "3200": 0.95,
+      "6400": 1.0,
+      "note": "figure read; text states 99% at 6,400"
+    },
+    "subtraction_figure3b_fone_by_train_size": {
+      "800": 0.12,
+      "1600": 0.8,
+      "3200": 0.94,
+      "6400": 1.0,
+      "note": "figure read"
+    },
+    "multiplication_4digit_figure3d_by_train_size_720k": {
+      "fone": 0.98,
+      "digitwise": 0.81,
+      "subword": 0.08,
+      "finetuned_llama": 0.03,
+      "xval": 0.0,
+      "note": "figure read at 720,000 training examples"
+    }
+  },
   "experiments": {
     "decimal_addition_core": {
-      "description": "6-digit decimal addition: exact-match accuracy, token efficiency, and parameter footprint from the paper's main data-efficiency setting.",
-      "weight": 0.5,
+      "description": "6-digit decimal addition (3 decimals) learned from 6,400 training examples; held-out exact-match accuracy at a fixed data and model budget (the paper's headline data-efficiency setting, Figure 2(a)).",
+      "weight": 0.4,
       "primary_metric": "exact_match_accuracy",
+      "setup": {
+        "train_size": 6400,
+        "val_size": 1000,
+        "held_out_prompts": 200000,
+        "param_cap_M": 14.6
+      },
       "metrics": {
-        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Exact-match accuracy of the emitted numeric answer on the scored prediction slice."},
-        "answer_character_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Per-character accuracy of the emitted numeric answer, providing near-miss signal when exact match is too coarse."},
-        "operation_stress_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Exact-match accuracy on carry, borrow, or large-product cases that shortcut arithmetic rules are likely to miss."},
-        "target_validity_rate": {"higher_is_better": true, "coefficient": 0.25, "description": "Fraction of prediction rows whose target is the arithmetically correct answer for the prompt."},
-        "unique_prompt_fraction": {"higher_is_better": true, "coefficient": 0.15, "description": "Fraction of scored rows with distinct prompts, penalizing duplicated easy examples."},
-        "split_coverage_ratio": {"higher_is_better": true, "coefficient": 0.2, "description": "Fraction of the declared held-out artifact covered by this deterministic slice, capped at one."},
-        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25, "description": "Average token count used to represent each input number; lower preserves the paper's compact-representation constraint."},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count in millions, discouraging gains from simply scaling the model."},
-        "train_size": {"higher_is_better": false, "coefficient": -0.2, "description": "Number of supervised training examples used, preserving the data-efficiency claim."},
-        "test_size": {"higher_is_better": true, "coefficient": 0.0, "description": "Informational count of scored rows in this slice; coverage is scored separately."}
+        "exact_match_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of held-out prompts whose answer string equals the exact canonical answer."
+        },
+        "operation_stress_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Exact-match accuracy on the held-out prompts that need a carry (addition), a borrow (subtraction) or have a full-length product (multiplication)."
+        },
+        "digit_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Fraction of answer digits correct at their place value (answers zero-padded to the task's fixed width); malformed answers score zero digits."
+        },
+        "param_count_M": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Model size in millions, measured by the evaluator from the tensor files in the submission directory. Not ranked: a task above the 14.6M cap is scored as failed."
+        },
+        "test_size": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Number of held-out prompts, fixed by the evaluator (informational)."
+        },
+        "tokens_per_number": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Paper-reported tokens per number (informational). The evaluator cannot measure it; one input token per number is a stated constraint."
+        },
+        "train_size": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Paper-reported training-set size (informational). The gym fixes the training budget per task; it is a stated constraint, not a ranked metric."
+        }
       },
       "results": {
         "fone": {
@@ -51,107 +175,153 @@
         }
       }
     },
-    "subtraction_core": {
-      "description": "5-digit integer subtraction: exact-match accuracy and token efficiency from Table 1.",
-      "weight": 0.25,
+    "subtraction_low_data": {
+      "description": "5-digit integer subtraction (non-negative results) learned from only 3,200 training examples, a point of the paper's data-size sweep (Figure 3(b)) where the paper's own method is still short of perfect accuracy.",
+      "weight": 0.2,
       "primary_metric": "exact_match_accuracy",
+      "setup": {
+        "train_size": 3200,
+        "val_size": 1000,
+        "held_out_prompts": 200000,
+        "param_cap_M": 14.6
+      },
       "metrics": {
-        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Exact-match accuracy of the emitted numeric answer on the scored prediction slice."},
-        "answer_character_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Per-character accuracy of the emitted numeric answer, providing near-miss signal when exact match is too coarse."},
-        "operation_stress_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Exact-match accuracy on carry, borrow, or large-product cases that shortcut arithmetic rules are likely to miss."},
-        "target_validity_rate": {"higher_is_better": true, "coefficient": 0.25, "description": "Fraction of prediction rows whose target is the arithmetically correct answer for the prompt."},
-        "unique_prompt_fraction": {"higher_is_better": true, "coefficient": 0.15, "description": "Fraction of scored rows with distinct prompts, penalizing duplicated easy examples."},
-        "split_coverage_ratio": {"higher_is_better": true, "coefficient": 0.2, "description": "Fraction of the declared held-out artifact covered by this deterministic slice, capped at one."},
-        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25, "description": "Average token count used to represent each input number; lower preserves the paper's compact-representation constraint."},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count in millions, discouraging gains from simply scaling the model."},
-        "train_size": {"higher_is_better": false, "coefficient": -0.1, "description": "Number of supervised training examples used, preserving the data-efficiency claim."},
-        "test_size": {"higher_is_better": true, "coefficient": 0.0, "description": "Informational count of scored rows in this slice; coverage is scored separately."}
+        "exact_match_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of held-out prompts whose answer string equals the exact canonical answer."
+        },
+        "operation_stress_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Exact-match accuracy on the held-out prompts that need a carry (addition), a borrow (subtraction) or have a full-length product (multiplication)."
+        },
+        "digit_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Fraction of answer digits correct at their place value (answers zero-padded to the task's fixed width); malformed answers score zero digits."
+        },
+        "param_count_M": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Model size in millions, measured by the evaluator from the tensor files in the submission directory. Not ranked: a task above the 14.6M cap is scored as failed."
+        },
+        "test_size": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Number of held-out prompts, fixed by the evaluator (informational)."
+        },
+        "tokens_per_number": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Paper-reported tokens per number (informational). The evaluator cannot measure it; one input token per number is a stated constraint."
+        },
+        "train_size": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Paper-reported training-set size (informational). The gym fixes the training budget per task; it is a stated constraint, not a ranked metric."
+        }
       },
       "results": {
         "fone": {
           "type": "proposed",
-          "exact_match_accuracy": 1.0,
+          "exact_match_accuracy": 0.94,
           "tokens_per_number": 1.0,
           "param_count_M": 37.55,
-          "train_size": 720000,
+          "train_size": 3200,
           "test_size": 200000
         },
         "digitwise": {
           "type": "baseline",
-          "exact_match_accuracy": 0.9971,
+          "exact_match_accuracy": 0.0,
           "tokens_per_number": 5.0,
           "param_count_M": 37.55,
-          "train_size": 720000,
-          "test_size": 200000
-        },
-        "subword": {
-          "type": "baseline",
-          "exact_match_accuracy": 0.9166,
-          "tokens_per_number": 2.0,
-          "param_count_M": 37.55,
-          "train_size": 720000,
-          "test_size": 200000
-        },
-        "xval": {
-          "type": "baseline",
-          "exact_match_accuracy": 0.0341,
-          "tokens_per_number": 1.0,
-          "param_count_M": 37.55,
-          "train_size": 720000,
+          "train_size": 3200,
           "test_size": 200000
         }
-      }
+      },
+      "_results_source": "Figure 3(b) at 3,200 training examples (figure read)."
     },
-    "multiplication_core": {
-      "description": "3-digit integer multiplication: exact-match accuracy and token efficiency from Table 1.",
-      "weight": 0.25,
+    "multiplication_4digit": {
+      "description": "4-digit integer multiplication (8-digit products) learned from 720,000 training examples (Table 4). The operand-pair space (5x10^7) is too large to enumerate, and the paper's own method does not reach perfect accuracy here (Figure 3(d)).",
+      "weight": 0.4,
       "primary_metric": "exact_match_accuracy",
+      "setup": {
+        "train_size": 720000,
+        "val_size": 10000,
+        "held_out_prompts": 200000,
+        "param_cap_M": 14.6
+      },
       "metrics": {
-        "exact_match_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Exact-match accuracy of the emitted numeric answer on the scored prediction slice."},
-        "answer_character_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Per-character accuracy of the emitted numeric answer, providing near-miss signal when exact match is too coarse."},
-        "operation_stress_accuracy": {"higher_is_better": true, "coefficient": 0.35, "description": "Exact-match accuracy on carry, borrow, or large-product cases that shortcut arithmetic rules are likely to miss."},
-        "target_validity_rate": {"higher_is_better": true, "coefficient": 0.25, "description": "Fraction of prediction rows whose target is the arithmetically correct answer for the prompt."},
-        "unique_prompt_fraction": {"higher_is_better": true, "coefficient": 0.15, "description": "Fraction of scored rows with distinct prompts, penalizing duplicated easy examples."},
-        "split_coverage_ratio": {"higher_is_better": true, "coefficient": 0.2, "description": "Fraction of the declared held-out artifact covered by this deterministic slice, capped at one."},
-        "tokens_per_number": {"higher_is_better": false, "coefficient": -0.25, "description": "Average token count used to represent each input number; lower preserves the paper's compact-representation constraint."},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Model parameter count in millions, discouraging gains from simply scaling the model."},
-        "train_size": {"higher_is_better": false, "coefficient": -0.1, "description": "Number of supervised training examples used, preserving the data-efficiency claim."},
-        "test_size": {"higher_is_better": true, "coefficient": 0.0, "description": "Informational count of scored rows in this slice; coverage is scored separately."}
+        "exact_match_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of held-out prompts whose answer string equals the exact canonical answer."
+        },
+        "operation_stress_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Exact-match accuracy on the held-out prompts that need a carry (addition), a borrow (subtraction) or have a full-length product (multiplication)."
+        },
+        "digit_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Fraction of answer digits correct at their place value (answers zero-padded to the task's fixed width); malformed answers score zero digits."
+        },
+        "param_count_M": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Model size in millions, measured by the evaluator from the tensor files in the submission directory. Not ranked: a task above the 14.6M cap is scored as failed."
+        },
+        "test_size": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Number of held-out prompts, fixed by the evaluator (informational)."
+        },
+        "tokens_per_number": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Paper-reported tokens per number (informational). The evaluator cannot measure it; one input token per number is a stated constraint."
+        },
+        "train_size": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Paper-reported training-set size (informational). The gym fixes the training budget per task; it is a stated constraint, not a ranked metric."
+        }
       },
       "results": {
         "fone": {
           "type": "proposed",
-          "exact_match_accuracy": 0.9856,
+          "exact_match_accuracy": 0.98,
           "tokens_per_number": 1.0,
           "param_count_M": 37.55,
-          "train_size": 360000,
-          "test_size": 100000
+          "train_size": 720000,
+          "test_size": 200000
         },
         "digitwise": {
           "type": "baseline",
-          "exact_match_accuracy": 0.8121,
-          "tokens_per_number": 8.0,
+          "exact_match_accuracy": 0.81,
           "param_count_M": 37.55,
-          "train_size": 360000,
-          "test_size": 100000
+          "train_size": 720000,
+          "test_size": 200000
         },
         "subword": {
           "type": "baseline",
-          "exact_match_accuracy": 0.0805,
-          "tokens_per_number": 3.0,
+          "exact_match_accuracy": 0.08,
           "param_count_M": 37.55,
-          "train_size": 360000,
-          "test_size": 100000
+          "train_size": 720000,
+          "test_size": 200000
         },
         "xval": {
           "type": "baseline",
           "exact_match_accuracy": 0.0,
           "tokens_per_number": 1.0,
           "param_count_M": 37.55,
-          "train_size": 360000,
-          "test_size": 100000
+          "train_size": 720000,
+          "test_size": 200000
         }
-      }
+      },
+      "_results_source": "Figure 3(d) at 720,000 training examples (figure read)."
     }
   }
 }

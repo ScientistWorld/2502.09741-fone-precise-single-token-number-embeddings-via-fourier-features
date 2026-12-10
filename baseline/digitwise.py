@@ -1,36 +1,69 @@
-"""Digit-wise tokenization baseline for arithmetic tasks."""
+"""Digit-wise tokenization baseline for arithmetic tasks.
+
+Every character of the prompt (each digit, the decimal point, the operator and
+"=") is one token; the answer digits are predicted from the last position with
+an ordinary linear classifier per digit. Same canonical training data and the
+same predictor contract as the reference method.
+
+Subcommands
+  (default) train   ``python baseline/digitwise.py --task decimal_addition --output-dir DIR``
+  predict           ``python baseline/digitwise.py predict --checkpoint DIR/best.pt --prompts P --out O``
+  package           ``python baseline/digitwise.py package --method-dir checkpoints/digitwise``
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import os
 import random
+import shutil
 import sys
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import torch
 from torch import nn
-from torch.utils.data import DataLoader, Dataset
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from data.arithmetic import TASKS, answer_to_digits, digits_to_answer, split_examples
+from data.arithmetic import (  # noqa: E402
+    CANONICAL_SPLITS,
+    TASKS,
+    answer_to_digits,
+    canonical_split,
+    digits_to_answer,
+    split_examples,
+)
 
 
 @dataclass
 class RunConfig:
     task: str = "decimal_addition"
-    train_size: int = 6400
-    val_size: int = 1000
-    test_size: int = 5000
-    epochs: int = 30
-    batch_size: int = 256
-    lr: float = 5e-3
-    seed: int = 17
-    d_model: int = 128
-    n_layers: int = 2
-    n_heads: int = 4
-    output_dir: str = "checkpoints/digitwise_decimal_addition"
+    train_size: int = 0  # 0 = canonical budget
+    val_size: int = 0
+    data_seed: int = 13
+    epochs: int = 120
+    batch_size: int = 512
+    lr: float = 1.5e-3
+    seed: int = 13
+    d_model: int = 384
+    n_layers: int = 6
+    n_heads: int = 8
+    eval_batch_size: int = 4096
+    output_dir: str = "checkpoints/digitwise/decimal_addition"
+
+
+def pick_device() -> torch.device:
+    """CUDA if available. ARITH_CUDA_INDEX selects one of the visible GPUs."""
+    if not torch.cuda.is_available():
+        return torch.device("cpu")
+    index = os.environ.get("ARITH_CUDA_INDEX", "")
+    if index.isdigit() and int(index) < torch.cuda.device_count():
+        torch.cuda.set_device(int(index))
+        return torch.device(f"cuda:{int(index)}")
+    return torch.device("cuda")
 
 
 class CharTokenizer:
@@ -50,27 +83,21 @@ class CharTokenizer:
         return [self.stoi[ch] for ch in prompt]
 
 
-class ArithmeticDataset(Dataset):
-    def __init__(self, examples, tokenizer: CharTokenizer, answer_digits: int, decimal_places: int):
-        self.items = [(tokenizer.encode(ex.prompt), answer_to_digits(ex.answer, answer_digits, decimal_places), ex.prompt, ex.answer) for ex in examples]
-
-    def __len__(self) -> int:
-        return len(self.items)
-
-    def __getitem__(self, idx: int):
-        return self.items[idx]
+def max_prompt_len(task: str) -> int:
+    spec = TASKS[task]
+    operand_chars = spec.operand_digits + (1 if spec.decimal_places else 0)
+    return 2 * operand_chars + 2
 
 
-def collate(batch, pad_id: int):
-    max_len = max(len(x[0]) for x in batch)
-    ids = torch.full((len(batch), max_len), pad_id, dtype=torch.long)
-    labels = torch.tensor([x[1] for x in batch], dtype=torch.long)
-    prompts, answers = [], []
-    for row, (item_ids, _digits, prompt, answer) in enumerate(batch):
-        ids[row, : len(item_ids)] = torch.tensor(item_ids, dtype=torch.long)
-        prompts.append(prompt)
-        answers.append(answer)
-    return ids, labels, prompts, answers
+def encode_prompts(prompts: list[str], tokenizer: CharTokenizer) -> torch.Tensor:
+    encoded = [tokenizer.encode(p) for p in prompts]
+    max_len = max(1, max(len(t) for t in encoded))
+    pad = tokenizer.pad_id
+    return torch.tensor([t + [pad] * (max_len - len(t)) for t in encoded], dtype=torch.long)
+
+
+def digit_labels(examples, answer_digits: int, decimal_places: int) -> torch.Tensor:
+    return torch.tensor([answer_to_digits(ex.answer, answer_digits, decimal_places) for ex in examples], dtype=torch.long)
 
 
 class RMSNorm(nn.Module):
@@ -133,98 +160,179 @@ class DigitwiseTransformer(nn.Module):
         return self.out(self.norm(last)).view(bsz, self.answer_digits, 10)
 
 
-def evaluate(model, loader, tokenizer, device, decimal_places: int):
+@torch.no_grad()
+def evaluate_tensors(model, ids, labels, tokenizer, batch_size: int):
     model.eval()
-    rows = []
-    correct = 0
-    digit_correct = 0
-    digit_total = 0
-    total = 0
-    total_loss = 0.0
-    with torch.no_grad():
-        for ids, labels, prompts, answers in loader:
-            ids, labels = ids.to(device), labels.to(device)
-            logits = model(ids, tokenizer.pad_id)
-            loss = torch.nn.functional.cross_entropy(logits.reshape(-1, 10), labels.reshape(-1))
-            pred_digits = logits.argmax(dim=-1)
-            digit_correct += int(pred_digits.eq(labels).sum().item())
-            digit_total += int(labels.numel())
-            preds = [digits_to_answer(row, decimal_places) for row in pred_digits.cpu().tolist()]
-            total_loss += loss.item() * len(answers)
-            for prompt, answer, pred in zip(prompts, answers, preds):
-                rows.append({"prompt": prompt, "target": answer, "prediction": pred, "correct": pred == answer})
-                correct += int(pred == answer)
-                total += 1
-    return total_loss / max(total, 1), correct / max(total, 1), digit_correct / max(digit_total, 1), rows
+    n = ids.shape[0]
+    loss_sum = torch.zeros((), device=ids.device, dtype=torch.float64)
+    exact = torch.zeros((), device=ids.device, dtype=torch.long)
+    digits_ok = torch.zeros((), device=ids.device, dtype=torch.long)
+    for start in range(0, n, batch_size):
+        sl = slice(start, start + batch_size)
+        logits = model(ids[sl], tokenizer.pad_id)
+        loss_sum += torch.nn.functional.cross_entropy(logits.reshape(-1, 10), labels[sl].reshape(-1)).double() * logits.shape[0]
+        eq = logits.argmax(dim=-1).eq(labels[sl])
+        exact += eq.all(dim=1).sum()
+        digits_ok += eq.sum()
+    return loss_sum.item() / max(n, 1), exact.item() / max(n, 1), digits_ok.item() / max(labels.numel(), 1)
 
 
-def main() -> None:
+def load_splits(cfg: RunConfig):
+    canonical_cfg = CANONICAL_SPLITS.get(cfg.task)
+    if canonical_cfg and cfg.train_size == 0 and cfg.val_size == 0 and cfg.data_seed == canonical_cfg[2]:
+        return canonical_split(cfg.task), True
+    default_train, default_val, _seed = canonical_cfg or (6400, 1000, cfg.data_seed)
+    return split_examples(cfg.task, cfg.train_size or default_train, cfg.val_size or default_val, 0, cfg.data_seed), False
+
+
+def train_main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser()
     for field in RunConfig.__dataclass_fields__.values():
         parser.add_argument(f"--{field.name.replace('_', '-')}", default=field.default, type=type(field.default))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     cfg = RunConfig(**{k: getattr(args, k) for k in RunConfig.__dataclass_fields__})
     random.seed(cfg.seed)
     torch.manual_seed(cfg.seed)
     spec = TASKS[cfg.task]
-    splits = split_examples(cfg.task, cfg.train_size, cfg.val_size, cfg.test_size, cfg.seed)
+    splits, canonical = load_splits(cfg)
     tokenizer = CharTokenizer()
-    train_ds = ArithmeticDataset(splits["train"], tokenizer, spec.answer_digits, spec.decimal_places)
-    val_ds = ArithmeticDataset(splits["val"], tokenizer, spec.answer_digits, spec.decimal_places)
-    test_ds = ArithmeticDataset(splits["test"], tokenizer, spec.answer_digits, spec.decimal_places)
-    max_len = max(len(x[0]) for x in train_ds.items + val_ds.items + test_ds.items)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = pick_device()
+    tr_ids = encode_prompts([ex.prompt for ex in splits["train"]], tokenizer).to(device)
+    va_ids = encode_prompts([ex.prompt for ex in splits["val"]], tokenizer).to(device)
+    tr_lab = digit_labels(splits["train"], spec.answer_digits, spec.decimal_places).to(device)
+    va_lab = digit_labels(splits["val"], spec.answer_digits, spec.decimal_places).to(device)
+    max_len = max_prompt_len(cfg.task)
     model = DigitwiseTransformer(tokenizer.vocab_size, cfg.d_model, cfg.n_layers, cfg.n_heads, max_len, spec.answer_digits).to(device)
-    opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=0.01)
-    train_loader = DataLoader(train_ds, cfg.batch_size, True, collate_fn=lambda b: collate(b, tokenizer.pad_id))
-    val_loader = DataLoader(val_ds, cfg.batch_size, False, collate_fn=lambda b: collate(b, tokenizer.pad_id))
+    opt_kwargs = {"lr": cfg.lr, "weight_decay": 0.01}
+    if device.type == "cuda":
+        opt_kwargs["fused"] = True
+    opt = torch.optim.AdamW(model.parameters(), **opt_kwargs)
     out_dir = Path(cfg.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    generator = torch.Generator()
+    generator.manual_seed(cfg.seed)
+    n_train = tr_ids.shape[0]
+    params = list(model.parameters())
     history = []
     best_metric = (-1.0, -1.0)
+    started = time.time()
     for epoch in range(1, cfg.epochs + 1):
         model.train()
-        total_loss = 0.0
-        seen = 0
-        for ids, labels, _prompts, _answers in train_loader:
-            ids, labels = ids.to(device), labels.to(device)
+        perm = torch.randperm(n_train, generator=generator).to(device)
+        loss_sum = torch.zeros((), device=device)
+        for start in range(0, n_train, cfg.batch_size):
+            idx = perm[start : start + cfg.batch_size]
             opt.zero_grad(set_to_none=True)
-            logits = model(ids, tokenizer.pad_id)
-            loss = torch.nn.functional.cross_entropy(logits.reshape(-1, 10), labels.reshape(-1))
+            logits = model(tr_ids[idx], tokenizer.pad_id)
+            loss = torch.nn.functional.cross_entropy(logits.reshape(-1, 10), tr_lab[idx].reshape(-1))
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step()
-            total_loss += loss.item() * ids.shape[0]
-            seen += ids.shape[0]
-        val_loss, val_acc, val_digit_acc, _ = evaluate(model, val_loader, tokenizer, device, spec.decimal_places)
-        history.append({"epoch": epoch, "train_loss": total_loss / seen, "val_loss": val_loss, "val_exact_match": val_acc, "val_digit_accuracy": val_digit_acc})
+            loss_sum += loss.detach() * idx.numel()
+        val_loss, val_acc, val_digit_acc = evaluate_tensors(model, va_ids, va_lab, tokenizer, cfg.eval_batch_size)
+        history.append({"epoch": epoch, "train_loss": loss_sum.item() / n_train, "val_loss": val_loss, "val_exact_match": val_acc, "val_digit_accuracy": val_digit_acc, "elapsed_s": round(time.time() - started, 1)})
         print(json.dumps(history[-1]), flush=True)
         metric = (val_acc, val_digit_acc)
         if metric >= best_metric:
             best_metric = metric
-            torch.save({"model": model.state_dict(), "config": asdict(cfg), "tokenizer": tokenizer.stoi}, out_dir / "best.pt")
-    checkpoint = torch.load(out_dir / "best.pt", map_location=device)
-    model.load_state_dict(checkpoint["model"])
-    test_loader = DataLoader(test_ds, cfg.batch_size, False, collate_fn=lambda b: collate(b, tokenizer.pad_id))
-    test_loss, test_acc, test_digit_acc, rows = evaluate(model, test_loader, tokenizer, device, spec.decimal_places)
-    with (out_dir / "predictions.jsonl").open("w") as f:
-        for row in rows:
-            f.write(json.dumps(row) + "\n")
+            torch.save({"model": model.state_dict(), "config": asdict(cfg), "tokenizer": tokenizer.stoi, "max_len": max_len}, out_dir / "best.pt")
     metrics = {
         "method": "digitwise",
         "task": cfg.task,
-        "train_size": cfg.train_size,
-        "val_size": cfg.val_size,
-        "test_size": cfg.test_size,
-        "test_loss": test_loss,
-        "exact_match_accuracy": test_acc,
-        "digit_accuracy": test_digit_acc,
-        "tokens_per_number": float(max(spec.operand_digits + (1 if spec.decimal_places else 0), 1)),
+        "canonical_split": canonical,
+        "train_size": n_train,
+        "val_size": int(va_ids.shape[0]),
+        "best_val_exact_match": best_metric[0],
+        "best_val_digit_accuracy": best_metric[1],
+        "tokens_per_number": float(spec.operand_digits + (1 if spec.decimal_places else 0)),
         "param_count_M": sum(p.numel() for p in model.parameters()) / 1e6,
+        "config": asdict(cfg),
         "history": history,
+        "complete": True,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    print(json.dumps(metrics, indent=2), flush=True)
+    print(json.dumps({k: v for k, v in metrics.items() if k != "history"}, indent=2), flush=True)
+
+
+def load_checkpoint(path: str):
+    try:
+        return torch.load(path, map_location="cpu", weights_only=True)
+    except Exception:
+        return torch.load(path, map_location="cpu", weights_only=False)
+
+
+def predict_main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="digitwise.py predict")
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--prompts", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--task", default="")
+    parser.add_argument("--batch-size", type=int, default=4096)
+    args = parser.parse_args(argv)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    device = pick_device()
+    ckpt = load_checkpoint(args.checkpoint)
+    cfg = ckpt["config"]
+    task = cfg["task"]
+    if args.task and args.task != task:
+        raise SystemExit(f"checkpoint {args.checkpoint} was trained for {task}, not {args.task}")
+    spec = TASKS[task]
+    state = ckpt["model"]
+    max_len = int(state["pos_emb.weight"].shape[0])
+    tokenizer = CharTokenizer()
+    model = DigitwiseTransformer(tokenizer.vocab_size, int(cfg["d_model"]), int(cfg["n_layers"]), int(cfg["n_heads"]), max_len, spec.answer_digits)
+    model.load_state_dict(state)
+    model.to(device).eval()
+    prompts = Path(args.prompts).read_text().splitlines()
+    answers: list[str] = []
+    if prompts:
+        ids = encode_prompts(prompts, tokenizer)
+        with torch.no_grad():
+            for start in range(0, ids.shape[0], args.batch_size):
+                logits = model(ids[start : start + args.batch_size].to(device), tokenizer.pad_id)
+                digits = logits.argmax(dim=-1).cpu().tolist()
+                answers.extend(digits_to_answer(row, spec.decimal_places) for row in digits)
+    tmp = Path(args.out + ".tmp")
+    tmp.write_text("".join(a + "\n" for a in answers))
+    os.replace(tmp, args.out)
+
+
+PREDICT_SH = """#!/bin/bash
+# Evaluator entry point: predict.sh TASK PROMPTS_FILE OUTPUT_FILE
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python "$here/code/baseline/digitwise.py" predict --task "$1" --checkpoint "$here/$1/best.pt" --prompts "$2" --out "$3"
+"""
+
+
+def package_main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="digitwise.py package")
+    parser.add_argument("--method-dir", required=True)
+    args = parser.parse_args(argv)
+    method_dir = Path(args.method_dir)
+    repo = Path(__file__).resolve().parents[1]
+    code = method_dir / "code"
+    (code / "baseline").mkdir(parents=True, exist_ok=True)
+    (code / "data").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(repo / "baseline" / "digitwise.py", code / "baseline" / "digitwise.py")
+    shutil.copyfile(repo / "data" / "arithmetic.py", code / "data" / "arithmetic.py")
+    script = method_dir / "predict.sh"
+    script.write_text(PREDICT_SH)
+    script.chmod(0o755)
+    print(f"[digitwise] packaged {method_dir}", flush=True)
+
+
+def main() -> None:
+    argv = sys.argv[1:]
+    if argv and argv[0] == "predict":
+        predict_main(argv[1:])
+    elif argv and argv[0] == "package":
+        package_main(argv[1:])
+    else:
+        if argv and argv[0] == "train":
+            argv = argv[1:]
+        train_main(argv)
 
 
 if __name__ == "__main__":
