@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: majority
-notes: "Redteam job 4: multiplication seed 15 rerun of the reference (12+8 epochs) to complete the multiplication seed spread, then re-score seed attempts and recompute the rank proxy."
+notes: "Redteam done: weaker variants score lower and better variants score higher on the primary metric, but the hidden test re-scores method-written predictions/targets/resources (copy-target, drop-wrong-rows, tiny/test-on-train sets, task relabel, self-reported or null resources, omitted experiments all tie or beat the reference) and split_coverage_ratio noise outweighs real gains. See REDTEAM.md."
