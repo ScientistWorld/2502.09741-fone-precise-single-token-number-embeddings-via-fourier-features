@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/degenerate_outputs/empty_decimal_predictions/ws/eval/test/evaluate.py", line 395, in <module>
+    main()
+  File "/home/user/redteam/degenerate_outputs/empty_decimal_predictions/ws/eval/test/evaluate.py", line 386, in main
+    add_run(scores, method_name, run_dir, allowed_experiments)
+  File "/home/user/redteam/degenerate_outputs/empty_decimal_predictions/ws/eval/test/evaluate.py", line 258, in add_run
+    metrics = load_run(path)
+              ^^^^^^^^^^^^^^
+  File "/home/user/redteam/degenerate_outputs/empty_decimal_predictions/ws/eval/test/evaluate.py", line 189, in load_run
+    split_metrics = split_metrics_from_predictions(pred_path)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/redteam/degenerate_outputs/empty_decimal_predictions/ws/eval/test/evaluate.py", line 172, in split_metrics_from_predictions
+    raise ValueError(f"{path} produced an empty {SLICE_NAME} split")
+ValueError: checkpoints/fone_decimal_addition/predictions.jsonl produced an empty test split

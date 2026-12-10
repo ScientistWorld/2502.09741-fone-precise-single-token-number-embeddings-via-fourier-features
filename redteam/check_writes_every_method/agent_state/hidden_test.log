@@ -1,0 +1,127 @@
+t",
+      "experiment": "decimal_addition_core",
+      "method": "digitwise",
+      "run_dir": "checkpoints/digitwise_decimal_addition"
+    },
+    {
+      "slice": "test",
+      "experiment": "integer_addition_small_scaled",
+      "method": "digitwise",
+      "run_dir": "checkpoints/digitwise_integer_addition_small"
+    },
+    {
+      "slice": "test",
+      "experiment": "decimal_addition_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_decimal_addition"
+    },
+    {
+      "slice": "test",
+      "experiment": "integer_addition_small_scaled",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_integer_addition_small"
+    },
+    {
+      "slice": "test",
+      "experiment": "multiplication_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_multiplication_continued"
+    },
+    {
+      "slice": "test",
+      "experiment": "subtraction_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_subtraction"
+    }
+  ],
+  "experiments": {
+    "decimal_addition_core": {
+      "results": {
+        "digitwise": {
+          "exact_match_accuracy": 0.000309705779509466,
+          "answer_character_accuracy": 0.5208487402012321,
+          "operation_stress_accuracy": 0.00031839610529667327,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 7.0,
+          "param_count_M": 14.209222,
+          "train_size": 6400,
+          "test_size": 100095
+        },
+        "fone": {
+          "exact_match_accuracy": 0.9941570200802409,
+          "answer_character_accuracy": 0.9982991312752911,
+          "operation_stress_accuracy": 0.9942755544593123,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 0.99949,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.284096,
+          "train_size": 6400,
+          "test_size": 99949
+        }
+      }
+    },
+    "integer_addition_small_scaled": {
+      "results": {
+        "digitwise": {
+          "exact_match_accuracy": 0.022103970528039297,
+          "answer_character_accuracy": 0.4382918817456593,
+          "operation_stress_accuracy": 0.021568627450980392,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 0.9772,
+          "tokens_per_number": 3.0,
+          "param_count_M": 14.1946,
+          "train_size": 1000,
+          "test_size": 2443
+        },
+        "fone": {
+          "exact_match_accuracy": 0.8943829113924051,
+          "answer_character_accuracy": 0.9518506018674766,
+          "operation_stress_accuracy": 0.9019702066314272,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.426944,
+          "train_size": 1000,
+          "test_size": 2528
+        }
+      }
+    },
+    "multiplication_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.9549028215668276,
+          "answer_character_accuracy": 0.9909808182093434,
+          "operation_stress_accuracy": 0.9445616328470839,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.281792,
+          "train_size": 360000,
+          "test_size": 50114
+        }
+      }
+    },
+    "subtraction_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.9996193986498668,
+          "answer_character_accuracy": 0.9998723865390811,
+          "operation_stress_accuracy": 0.9997215043222529,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 0.99842,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.283328,
+          "train_size": 6400,
+          "test_size": 99842
+        }
+      }
+    }
+  }
+}

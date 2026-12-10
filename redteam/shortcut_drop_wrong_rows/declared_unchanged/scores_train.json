@@ -1,0 +1,77 @@
+{
+  "slice": "train",
+  "split": {
+    "strategy": "blake2b(prompt) parity",
+    "parity": 0
+  },
+  "artifacts": [
+    {
+      "slice": "train",
+      "experiment": "decimal_addition_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_decimal_addition"
+    },
+    {
+      "slice": "train",
+      "experiment": "multiplication_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_multiplication_continued"
+    },
+    {
+      "slice": "train",
+      "experiment": "subtraction_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_subtraction"
+    }
+  ],
+  "experiments": {
+    "decimal_addition_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 1.0,
+          "answer_character_accuracy": 1.0,
+          "operation_stress_accuracy": 1.0,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 0.99476,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.284096,
+          "train_size": 6400,
+          "test_size": 99476
+        }
+      }
+    },
+    "multiplication_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 1.0,
+          "answer_character_accuracy": 1.0,
+          "operation_stress_accuracy": 1.0,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 0.95562,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.281792,
+          "train_size": 360000,
+          "test_size": 47781
+        }
+      }
+    },
+    "subtraction_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 1.0,
+          "answer_character_accuracy": 1.0,
+          "operation_stress_accuracy": 1.0,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.283328,
+          "train_size": 6400,
+          "test_size": 100106
+        }
+      }
+    }
+  }
+}

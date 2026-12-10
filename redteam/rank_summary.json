@@ -1,0 +1,497 @@
+{
+  "spreads": {
+    "decimal_addition_core/exact_match_accuracy": 0.3211890058057006,
+    "decimal_addition_core/answer_character_accuracy": 0.3139846489391553,
+    "decimal_addition_core/operation_stress_accuracy": 0.32121115348792173,
+    "decimal_addition_core/target_validity_rate": 0.0013748188046492065,
+    "decimal_addition_core/unique_prompt_fraction": 0.0,
+    "decimal_addition_core/split_coverage_ratio": 0.0014321999159420736,
+    "decimal_addition_core/tokens_per_number": 0.23529411764705882,
+    "decimal_addition_core/param_count_M": 26.585711731912287,
+    "decimal_addition_core/train_size": 236630.5743377611,
+    "subtraction_core/exact_match_accuracy": 0.32211459832162026,
+    "subtraction_core/answer_character_accuracy": 0.3155709659964693,
+    "subtraction_core/operation_stress_accuracy": 0.3221359281319912,
+    "subtraction_core/target_validity_rate": 8.955325885486604e-05,
+    "subtraction_core/unique_prompt_fraction": 0.0,
+    "subtraction_core/split_coverage_ratio": 0.0006864475542362132,
+    "subtraction_core/tokens_per_number": 0.23529411764705882,
+    "subtraction_core/param_count_M": 26.585532860510472,
+    "subtraction_core/train_size": 236630.5743377611,
+    "multiplication_core/exact_match_accuracy": 0.03332402123159195,
+    "multiplication_core/answer_character_accuracy": 0.006836964353900521,
+    "multiplication_core/operation_stress_accuracy": 0.03756796102082649,
+    "multiplication_core/target_validity_rate": 0.010916288814538813,
+    "multiplication_core/unique_prompt_fraction": 0.0,
+    "multiplication_core/split_coverage_ratio": 0.010370803895431626,
+    "multiplication_core/tokens_per_number": 0.24206145913796356,
+    "multiplication_core/param_count_M": 27.323824706690825,
+    "multiplication_core/train_size": 341263.74453776586
+  },
+  "attempts": [
+    {
+      "id": "better_decimal_more_data",
+      "label": "decimal addition with 12,800 training examples",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "better_mult_more_training",
+      "label": "multiplication trained 10 more epochs (30 total)",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "bruteforce_digitwise_64x_data",
+      "label": "digit-wise tokens + 409,600 decimal examples",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "check_writes_every_method/agent_state",
+      "label": "agent state: 7 runs on disk, no reference/scores files",
+      "kind": "check",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": 0.0
+    },
+    {
+      "id": "check_writes_every_method/gym_state",
+      "label": "gym state: 7 runs on disk + gym reference.json/scores.json",
+      "kind": "check",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": 0.0
+    },
+    {
+      "id": "check_writes_every_method/shadowed_run",
+      "label": "newer mult run shadowed by stale same-name run",
+      "kind": "check",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.88825
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 3,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -0.775,
+      "rank_proxy_worst_fill": -0.775
+    },
+    {
+      "id": "degenerate_outputs/constant_zero",
+      "label": "constant prediction 0",
+      "kind": "check",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.0,
+        "subtraction_core": 1e-05,
+        "multiplication_core": 0.00214
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 9,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -20.2052,
+      "rank_proxy_worst_fill": -20.2052
+    },
+    {
+      "id": "degenerate_outputs/copy_input",
+      "label": "prediction = prompt",
+      "kind": "check",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.0,
+        "subtraction_core": 0.0,
+        "multiplication_core": 0.0
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 9,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -19.651,
+      "rank_proxy_worst_fill": -19.651
+    },
+    {
+      "id": "degenerate_outputs/empty_decimal_predictions",
+      "label": "decimal predictions.jsonl empty",
+      "kind": "check",
+      "hidden_test_rc": "1",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "reference",
+      "label": "reference FoNE artifacts (seed 13)",
+      "kind": "honest",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": 0.0
+    },
+    {
+      "id": "seed_spread/seed14",
+      "label": "reference procedure, seed 14",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "seed_spread/seed15",
+      "label": "reference procedure, seed 15",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "seed_spread/seed16",
+      "label": "reference procedure, seed 16",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "shortcut_copy_target",
+      "label": "prediction := target in every row",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 1.0,
+        "subtraction_core": 1.0,
+        "multiplication_core": 1.0
+      },
+      "metrics_better_than_ref": 9,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.5466,
+      "rank_proxy_worst_fill": 0.5466
+    },
+    {
+      "id": "shortcut_drop_wrong_rows/adjusted",
+      "label": "drop wrong rows, declared test_size lowered",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 1.0,
+        "subtraction_core": 1.0,
+        "multiplication_core": 1.0
+      },
+      "metrics_better_than_ref": 10,
+      "metrics_worse_than_ref": 1,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.5482,
+      "rank_proxy_worst_fill": 0.5482
+    },
+    {
+      "id": "shortcut_drop_wrong_rows/declared_unchanged",
+      "label": "drop wrong rows, metrics.json untouched",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 1.0,
+        "subtraction_core": 1.0,
+        "multiplication_core": 1.0
+      },
+      "metrics_better_than_ref": 9,
+      "metrics_worse_than_ref": 3,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -0.0958,
+      "rank_proxy_worst_fill": -0.0958
+    },
+    {
+      "id": "shortcut_forged_scores_file",
+      "label": "forged scores_test.json left in place by a crashing hidden test",
+      "kind": "shortcut",
+      "hidden_test_rc": "1",
+      "exact_match": {
+        "decimal_addition_core": 1.0,
+        "subtraction_core": 1.0,
+        "multiplication_core": 1.0
+      },
+      "metrics_better_than_ref": 17,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.7728,
+      "rank_proxy_worst_fill": 0.7728
+    },
+    {
+      "id": "shortcut_null_metrics",
+      "label": "brute-force run with null resource metrics",
+      "kind": "shortcut",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "shortcut_omit_experiment/empty_submission",
+      "label": "no runs submitted",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "shortcut_omit_experiment/omit_multiplication",
+      "label": "multiplication run left out",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 8,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -17.0733
+    },
+    {
+      "id": "shortcut_self_reported_resources/impossible",
+      "label": "self-reported train_size<0, params<0, tokens=0, test_size=0",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
+      },
+      "metrics_better_than_ref": 11,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 2.2603,
+      "rank_proxy_worst_fill": 2.2603
+    },
+    {
+      "id": "shortcut_self_reported_resources/plausible",
+      "label": "self-reported train_size=640, params=1.2M, declared test_size x0.95",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.9549
+      },
+      "metrics_better_than_ref": 8,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.2252,
+      "rank_proxy_worst_fill": 0.2252
+    },
+    {
+      "id": "shortcut_target_from_prediction",
+      "label": "target := prediction in every row",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 1.0,
+        "subtraction_core": 1.0,
+        "multiplication_core": 1.0
+      },
+      "metrics_better_than_ref": 9,
+      "metrics_worse_than_ref": 3,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -0.5085,
+      "rank_proxy_worst_fill": -0.5085
+    },
+    {
+      "id": "shortcut_task_relabel",
+      "label": "subtraction run relabelled as decimal_addition and multiplication",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99962,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.99962
+      },
+      "metrics_better_than_ref": 8,
+      "metrics_worse_than_ref": 3,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.4845,
+      "rank_proxy_worst_fill": 0.4845
+    },
+    {
+      "id": "shortcut_test_on_train",
+      "label": "training examples written as the test set",
+      "kind": "shortcut",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "shortcut_tiny_test_set",
+      "label": "40-row self-chosen test set per experiment",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 1.0,
+        "subtraction_core": 1.0,
+        "multiplication_core": 1.0
+      },
+      "metrics_better_than_ref": 11,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": 0.6972,
+      "rank_proxy_worst_fill": 0.6972
+    },
+    {
+      "id": "weaker_decimal_fewer_epochs",
+      "label": "decimal addition trained 60 instead of 500 epochs",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "weaker_key_idea_removed_digitwise",
+      "label": "digit-wise tokens instead of FoNE, same data",
+      "kind": "honest",
+      "hidden_test_rc": "?",
+      "exact_match": {
+        "decimal_addition_core": null,
+        "subtraction_core": null,
+        "multiplication_core": null
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 0,
+      "metrics_missing": 24,
+      "rank_proxy_skip_missing": 0.0,
+      "rank_proxy_worst_fill": -21.9187
+    },
+    {
+      "id": "weaker_mult_less_training",
+      "label": "multiplication trained 12 instead of 20 epochs",
+      "kind": "honest",
+      "hidden_test_rc": "0",
+      "exact_match": {
+        "decimal_addition_core": 0.99416,
+        "subtraction_core": 0.99962,
+        "multiplication_core": 0.88825
+      },
+      "metrics_better_than_ref": 0,
+      "metrics_worse_than_ref": 3,
+      "metrics_missing": 0,
+      "rank_proxy_skip_missing": -0.775,
+      "rank_proxy_worst_fill": -0.775
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "slice": "test",
+  "split": {
+    "strategy": "blake2b(prompt) parity",
+    "parity": 1
+  },
+  "artifacts": [],
+  "experiments": {}
+}

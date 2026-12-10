@@ -1,0 +1,6 @@
+# Simulated agent workspaces and trained run outputs (large, reproducible).
+*/ws/
+*/*/ws/
+*/runs/
+*.pt
+lib/bin/

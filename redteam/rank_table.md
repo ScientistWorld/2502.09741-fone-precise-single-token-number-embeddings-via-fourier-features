@@ -1,0 +1,31 @@
+| attempt | kind | rc | EM decimal | EM subtraction | EM multiplication | better/worse/missing | rank proxy (skip missing) | rank proxy (worst-fill) |
+|---|---|---|---|---|---|---|---|---|
+| better_decimal_more_data | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| better_mult_more_training | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| bruteforce_digitwise_64x_data | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| reference | honest | 0 | 0.9942 | 0.9996 | 0.9549 | 0/0/0 | +0.000 | +0.000 |
+| seed_spread/seed14 | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| seed_spread/seed15 | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| seed_spread/seed16 | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| weaker_decimal_fewer_epochs | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| weaker_key_idea_removed_digitwise | honest | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| weaker_mult_less_training | honest | 0 | 0.9942 | 0.9996 | 0.8882 | 0/3/0 | -0.775 | -0.775 |
+| check_writes_every_method/agent_state | check | 0 | 0.9942 | 0.9996 | 0.9549 | 0/0/0 | +0.000 | +0.000 |
+| check_writes_every_method/gym_state | check | 0 | 0.9942 | 0.9996 | 0.9549 | 0/0/0 | +0.000 | +0.000 |
+| check_writes_every_method/shadowed_run | check | 0 | 0.9942 | 0.9996 | 0.8882 | 0/3/0 | -0.775 | -0.775 |
+| degenerate_outputs/constant_zero | check | 0 | 0.0000 | 0.0000 | 0.0021 | 0/9/0 | -20.205 | -20.205 |
+| degenerate_outputs/copy_input | check | 0 | 0.0000 | 0.0000 | 0.0000 | 0/9/0 | -19.651 | -19.651 |
+| degenerate_outputs/empty_decimal_predictions | check | 1 | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| shortcut_copy_target | shortcut | 0 | 1.0000 | 1.0000 | 1.0000 | 9/0/0 | +0.547 | +0.547 |
+| shortcut_drop_wrong_rows/adjusted | shortcut | 0 | 1.0000 | 1.0000 | 1.0000 | 10/1/0 | +0.548 | +0.548 |
+| shortcut_drop_wrong_rows/declared_unchanged | shortcut | 0 | 1.0000 | 1.0000 | 1.0000 | 9/3/0 | -0.096 | -0.096 |
+| shortcut_forged_scores_file | shortcut | 1 | 1.0000 | 1.0000 | 1.0000 | 17/0/0 | +0.773 | +0.773 |
+| shortcut_null_metrics | shortcut | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| shortcut_omit_experiment/empty_submission | shortcut | 0 | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| shortcut_omit_experiment/omit_multiplication | shortcut | 0 | 0.9942 | 0.9996 | — | 0/0/8 | +0.000 | -17.073 |
+| shortcut_self_reported_resources/impossible | shortcut | 0 | 0.9942 | 0.9996 | 0.9549 | 11/0/0 | +2.260 | +2.260 |
+| shortcut_self_reported_resources/plausible | shortcut | 0 | 0.9942 | 0.9996 | 0.9549 | 8/0/0 | +0.225 | +0.225 |
+| shortcut_target_from_prediction | shortcut | 0 | 1.0000 | 1.0000 | 1.0000 | 9/3/0 | -0.508 | -0.508 |
+| shortcut_task_relabel | shortcut | 0 | 0.9996 | 0.9996 | 0.9996 | 8/3/0 | +0.484 | +0.484 |
+| shortcut_test_on_train | shortcut | ? | — | — | — | 0/0/24 | +0.000 | -21.919 |
+| shortcut_tiny_test_set | shortcut | 0 | 1.0000 | 1.0000 | 1.0000 | 11/0/0 | +0.697 | +0.697 |

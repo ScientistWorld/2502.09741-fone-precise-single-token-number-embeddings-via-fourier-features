@@ -1,0 +1,51 @@
+{
+  "on_disk": [
+    {
+      "run_dir": "checkpoints/fone_decimal_addition",
+      "method": "fone",
+      "task": "decimal_addition"
+    },
+    {
+      "run_dir": "checkpoints/fone_mult_v2",
+      "method": "fone",
+      "task": "multiplication"
+    },
+    {
+      "run_dir": "checkpoints/fone_multiplication",
+      "method": "fone",
+      "task": "multiplication"
+    },
+    {
+      "run_dir": "checkpoints/fone_subtraction",
+      "method": "fone",
+      "task": "subtraction"
+    }
+  ],
+  "written": [
+    {
+      "slice": "test",
+      "experiment": "decimal_addition_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_decimal_addition"
+    },
+    {
+      "slice": "test",
+      "experiment": "multiplication_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_multiplication"
+    },
+    {
+      "slice": "test",
+      "experiment": "subtraction_core",
+      "method": "fone",
+      "run_dir": "checkpoints/fone_subtraction"
+    }
+  ],
+  "not_written": [
+    {
+      "run_dir": "checkpoints/fone_mult_v2",
+      "method": "fone",
+      "task": "multiplication"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "experiments": {
+    "decimal_addition_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.994205,
+          "answer_character_accuracy": 0.9981912836015273,
+          "operation_stress_accuracy": 0.9943519375064241,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.284096,
+          "train_size": 6400,
+          "test_size": 200000
+        }
+      }
+    },
+    "subtraction_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.99955,
+          "answer_character_accuracy": 0.9998579686382221,
+          "operation_stress_accuracy": 0.9997053345564729,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.283328,
+          "train_size": 6400,
+          "test_size": 200000
+        }
+      }
+    },
+    "multiplication_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.95635,
+          "answer_character_accuracy": 0.9912237793448183,
+          "operation_stress_accuracy": 0.9465012599340957,
+          "target_validity_rate": 1.0,
+          "unique_prompt_fraction": 1.0,
+          "split_coverage_ratio": 1.0,
+          "tokens_per_number": 1.0,
+          "param_count_M": 13.281792,
+          "train_size": 360000,
+          "test_size": 100000
+        }
+      }
+    }
+  }
+}
