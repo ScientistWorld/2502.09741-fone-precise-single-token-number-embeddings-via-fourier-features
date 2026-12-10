@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: majority
-notes: ""
+notes: "Redteam job 2: remaining reference seed reruns (decimal seeds 15/16, subtraction 14/15, multiplication 14), decimal 2x-data variant, then hidden-test scoring of every redteam attempt and rank proxy. Completed runs from job 1 are skipped."
