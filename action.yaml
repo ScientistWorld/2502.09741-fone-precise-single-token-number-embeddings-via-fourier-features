@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: majority
-notes: ""
+notes: "Hardening check job (relaunch). Previous job cancelled: 4-digit multiplication reference at lr 1.5e-3 overfit at ~8% val exact. Now: smoke; phase 1 = multiplication lr/regularisation search on validation (7 configs incl. paper lr 0.005, 3 runs per GPU) + decimal/subtraction lr 5e-3 variants; best config -> reference; phase 2 = seeds 14/15, 200ep, 30ep, digit-wise; training deadline 4h30; then hidden-test scoring of reference, ~30 variants and 15 shortcuts, rank table, validate --compare."

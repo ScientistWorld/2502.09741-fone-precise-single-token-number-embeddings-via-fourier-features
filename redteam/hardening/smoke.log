@@ -1,0 +1,22 @@
+torch 2.12.0+cu130 transformers 5.12.0 cuda True 2
+nproc=8
+-- resume after a simulated kill
+resume ok {'epoch': 3, 'train_loss': 2.0552189636230467, 'val_loss': 2.0513575077056885, 'val_exact_match': 0.0, 'val_digit_accuracy': 0.204, 'lr': 0.00015230546722049787, 'elapsed_s': 0.5}
+-- tiny subtraction, real-size multiplication (1 epoch, throughput)
+{"epoch": 1, "train_loss": 1.5240227430555555, "val_loss": 1.358986821937561, "val_exact_match": 0.0002, "val_digit_accuracy": 0.475225, "lr": 0.00015000186341895206, "elapsed_s": 22.1}
+[fone] packaged /home/user/redteam/hardening/smoke/fone
+-- digit-wise baseline
+{"epoch": 1, "train_loss": 1.7082225694444444, "val_loss": 1.5843329925537109, "val_exact_match": 0.0001, "val_digit_accuracy": 0.3656625, "elapsed_s": 5.1}
+[digitwise] packaged /home/user/redteam/hardening/smoke/dw
+-- previous-gym checkpoints load in the new predictors
+576.471
+3.500
+900.998
+576.215
+542.417
+1988.807
+-- train-side evaluator on a simulated workspace
+decimal_addition_core {"digitwise": {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.18283142857142856, "param_count_M": 0.07, "test_size": 50000}, "fone": {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.20500857142857143, "param_count_M": 0.04, "test_size": 50000}}
+subtraction_low_data {"digitwise": {"exact_match_accuracy": 4e-05, "operation_stress_accuracy": 2.2218272307145396e-05, "digit_accuracy": 0.120548, "param_count_M": 0.07, "test_size": 50000}, "fone": {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.113452, "param_count_M": 0.04, "test_size": 50000}}
+multiplication_4digit {"digitwise": {"exact_match_accuracy": 0.00012, "operation_stress_accuracy": 2.9847182425978987e-05, "digit_accuracy": 0.3655125, "param_count_M": 0.07, "test_size": 50000}, "fone": {"exact_match_accuracy": 2e-05, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.4745925, "param_count_M": 13.28, "test_size": 50000}}
+SMOKE OK
