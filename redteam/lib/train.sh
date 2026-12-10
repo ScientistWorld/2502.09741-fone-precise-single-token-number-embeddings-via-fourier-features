@@ -48,6 +48,9 @@ _train_once() {
 _train() {
   local script="$1" out="$2"; shift 2
   if complete_run "$out"; then echo "[train] skip complete $out"; return 0; fi
+  # Scheduling switch: an "$out.skip" marker defers this run (returns failure,
+  # so the attempt is not scored without its run).
+  if [ -e "$out.skip" ]; then echo "[train] deferred by marker $out.skip"; return 1; fi
   mkdir -p "$(dirname "$out")"
   local t0=$(date +%s) attempt
   for attempt in 1 2; do

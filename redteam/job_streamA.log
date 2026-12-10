@@ -1,3 +1,4 @@
 [train] skip complete /home/user/redteam/seed_spread/runs/dec14
-[train] skip complete /home/user/redteam/weaker_decimal_fewer_epochs/runs/dec_60ep
-[train] 04:15:29 start /home/user/redteam/seed_spread/runs/dec15
+[train] 04:47:28 start /home/user/redteam/seed_spread/runs/dec15 (attempt 1)
+[train] 07:16:29 done /home/user/redteam/seed_spread/runs/dec15 in 8941s
+[train] 07:16:29 start /home/user/redteam/seed_spread/runs/dec16 (attempt 1)

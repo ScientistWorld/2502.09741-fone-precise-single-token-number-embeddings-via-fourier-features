@@ -9,6 +9,8 @@
 #  observed 1-CPU job speed)
 # Usage: run.sh                -> train every missing part, then score
 #        run.sh train PART...  -> train only the listed parts (decN, subN, mulN)
+#        run.sh score          -> score seeds whose decimal run is complete;
+#                                 missing sub/mult runs fall back to the reference
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 source /home/user/redteam/lib/common.sh
@@ -22,13 +24,16 @@ train_part() {
   esac
 }
 if [ "$1" = train ]; then shift; for p in "$@"; do train_part "$p"; done; exit 0; fi
-for p in dec14 dec15 dec16 sub14 sub15 mul14; do train_part "$p"; done
+if [ "$1" != score ]; then
+  for p in dec14 dec15 dec16 sub14 sub15 mul14; do train_part "$p"; done
+fi
 for s in 14 15 16; do
+  complete_run "$R/dec$s" || { echo "seed $s: decimal run not complete, not scored"; continue; }
   WS=$HERE/seed$s/ws
   make_ws "$WS"
   link_ref "$WS" fone_decimal_addition "$R/dec$s"
-  if [ -d "$R/sub$s" ]; then link_ref "$WS" fone_subtraction "$R/sub$s"; else link_ref "$WS" fone_subtraction "$REF_SUB"; fi
-  if [ -d "$R/mul$s" ]; then link_ref "$WS" fone_multiplication "$R/mul$s"; else link_ref "$WS" fone_multiplication "$REF_MUL"; fi
+  if complete_run "$R/sub$s"; then link_ref "$WS" fone_subtraction "$R/sub$s"; else link_ref "$WS" fone_subtraction "$REF_SUB"; fi
+  if complete_run "$R/mul$s"; then link_ref "$WS" fone_multiplication "$R/mul$s"; else link_ref "$WS" fone_multiplication "$REF_MUL"; fi
   agent_eval "$WS"
   hidden_test "$WS" "$HERE/seed$s"
 done

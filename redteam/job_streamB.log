@@ -2,4 +2,6 @@
 [train] skip complete /home/user/redteam/bruteforce_digitwise_64x_data/runs/dw_dec_409600
 [train] skip complete /home/user/redteam/weaker_key_idea_removed_digitwise/runs/dw_sub
 [train] skip complete /home/user/redteam/weaker_key_idea_removed_digitwise/runs/dw_mul
-[train] 04:15:29 start /home/user/redteam/seed_spread/runs/sub14
+[train] 04:47:28 start /home/user/redteam/seed_spread/runs/sub14 (attempt 1)
+[train] 06:33:29 done /home/user/redteam/seed_spread/runs/sub14 in 6361s
+[train] 06:33:29 start /home/user/redteam/seed_spread/runs/mul14_stage1 (attempt 1)
