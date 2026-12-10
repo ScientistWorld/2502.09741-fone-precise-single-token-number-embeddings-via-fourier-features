@@ -44,16 +44,16 @@
     "multiplication_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.9549028215668276,
-          "answer_character_accuracy": 0.9909808182093434,
-          "operation_stress_accuracy": 0.9445616328470839,
+          "exact_match_accuracy": 0.963440215762661,
+          "answer_character_accuracy": 0.9926403961272002,
+          "operation_stress_accuracy": 0.9558827913077176,
           "target_validity_rate": 1.0,
           "unique_prompt_fraction": 1.0,
           "split_coverage_ratio": 1.0,
           "tokens_per_number": 1.0,
           "param_count_M": 13.281792,
           "train_size": 360000,
-          "test_size": 50114
+          "test_size": 50055
         }
       }
     },

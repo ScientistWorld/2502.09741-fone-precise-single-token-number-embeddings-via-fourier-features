@@ -60,16 +60,16 @@
     "subtraction_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.9996193986498668,
-          "answer_character_accuracy": 0.9998723865390811,
-          "operation_stress_accuracy": 0.9997215043222529,
+          "exact_match_accuracy": 0.9991072771954461,
+          "answer_character_accuracy": 0.9997632278125602,
+          "operation_stress_accuracy": 0.9991740518338281,
           "target_validity_rate": 1.0,
           "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 0.99842,
+          "split_coverage_ratio": 0.99695,
           "tokens_per_number": 1.0,
           "param_count_M": 13.283328,
           "train_size": 6400,
-          "test_size": 99842
+          "test_size": 99695
         }
       }
     }
