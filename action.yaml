@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
+action: done
+gpus: 0
 test: false
 milestone: majority
-notes: "Hardening check job (3rd launch). 4-digit multiplication dropped (no setting generalised: best val 0.09 vs paper 0.98); third experiment is now the paper's 3-digit multiplication (360k train, 40k val; held-out 80k disjoint from train/val/dev). Smoke; phase 1 = multiplication lr search on validation (5 lrs, seed 13, 100 epochs) + digit-wise multiplication + decimal/subtraction seed 16; winner -> reference; phase 2 = mult seeds 14-16, 200ep, 30ep; then hidden-test scoring of reference, variants, shortcuts; rank table; validate --compare."
+notes: "Hardening done (HARDENING.md). The hidden test now draws its own prompts (disjoint from train, val and dev), computes answers after predict.sh returns, measures params and worst-fills every failure. Held-out reference 0.99135 / 0.97024 / 0.99931 (decimal 6.4k / subtraction 3.2k / 3-digit mult 360k); digit-wise baseline 0.0001 / 0.0012 / 0.33. Better variants rank above the reference and weaker ones below; subtraction's better variants beat all seeds. All 15 attacks on the scoring contract tie the reference or score as failure. Left open, as constraints that cannot be measured from answers: calculator, extra training data, multi-token input, weights outside counted tensor files. Not reproduced: 4-digit multiplication (paper 0.98; best val 0.09), so it was dropped from scoring. validate.py --compare passes; run.sh reproduces the reference."
