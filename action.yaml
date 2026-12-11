@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: majority
-notes: "Hardening check job (relaunch). Previous job cancelled: 4-digit multiplication reference at lr 1.5e-3 overfit at ~8% val exact. Now: smoke; phase 1 = multiplication lr/regularisation search on validation (7 configs incl. paper lr 0.005, 3 runs per GPU) + decimal/subtraction lr 5e-3 variants; best config -> reference; phase 2 = seeds 14/15, 200ep, 30ep, digit-wise; training deadline 4h30; then hidden-test scoring of reference, ~30 variants and 15 shortcuts, rank table, validate --compare."
+notes: "Hardening check job (3rd launch). 4-digit multiplication dropped (no setting generalised: best val 0.09 vs paper 0.98); third experiment is now the paper's 3-digit multiplication (360k train, 40k val; held-out 80k disjoint from train/val/dev). Smoke; phase 1 = multiplication lr search on validation (5 lrs, seed 13, 100 epochs) + digit-wise multiplication + decimal/subtraction seed 16; winner -> reference; phase 2 = mult seeds 14-16, 200ep, 30ep; then hidden-test scoring of reference, variants, shortcuts; rank table; validate --compare."

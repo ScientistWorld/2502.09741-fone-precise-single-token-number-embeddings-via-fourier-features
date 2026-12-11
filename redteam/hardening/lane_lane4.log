@@ -1,0 +1,5 @@
+[train] 00:11:25 gpu1 start /home/user/redteam/hardening/runs/dec_lr5e-3 --lr 0.005
+[train] 00:15:13 done /home/user/redteam/hardening/runs/dec_lr5e-3 best_val 0.993 epochs 500 elapsed_s 158.5
+[train] 00:15:13 gpu1 start /home/user/redteam/hardening/runs/sub_lr5e-3 --lr 0.005
+[train] 00:17:30 done /home/user/redteam/hardening/runs/sub_lr5e-3 best_val 0.992 epochs 500 elapsed_s 106.8
+[train] 00:17:30 gpu1 start /home/user/redteam/hardening/runs/mulsw_lr1e-2 --lr 0.01

@@ -1,0 +1,1 @@
+[train] 00:11:25 gpu1 start /home/user/redteam/hardening/runs/mulsw_lr5e-3_drop0.1 --lr 0.005 --dropout 0.1

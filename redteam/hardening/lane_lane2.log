@@ -1,0 +1,1 @@
+[train] 00:11:25 gpu0 start /home/user/redteam/hardening/runs/mulsw_lr5e-3_wd0.1 --lr 0.005 --weight-decay 0.1
