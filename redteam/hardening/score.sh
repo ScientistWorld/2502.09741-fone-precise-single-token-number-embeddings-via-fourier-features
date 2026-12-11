@@ -230,7 +230,7 @@ PY
   sleep 5
 done
 sleep 30
-kill -9 "$evalpid" 2>/dev/null; wait "$evalpid" 2>/dev/null
+kill -9 "$evalpid" 2>/dev/null; wait "$evalpid" 2>/dev/null || true
 pkill -9 -f "sleep 99999" || true
 echo "killed" > "$OUT/hidden_test_rc.txt"
 cp "$WS/scoring/scores_test.json" "$OUT/scores_test.json"

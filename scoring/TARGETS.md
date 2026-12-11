@@ -8,13 +8,13 @@ All targets are measured by `bash scripts/evaluate_test.sh` (held-out prompts) a
 - **Primary metric**: `exact_match_accuracy` (higher is better)
 - **Also scored**: `operation_stress_accuracy`, `digit_accuracy` (higher is better)
 
-## subtraction_low_data (weight 0.2)
+## subtraction_low_data (weight 0.4)
 
 5-digit subtraction learned from only the fixed 3,200 training examples.
 - **Primary metric**: `exact_match_accuracy` (higher is better)
 - **Also scored**: `operation_stress_accuracy`, `digit_accuracy` (higher is better)
 
-## multiplication_core (weight 0.4)
+## multiplication_core (weight 0.2)
 
 3-digit multiplication learned from the fixed 360,000 training examples, scored on operand pairs outside them.
 - **Primary metric**: `exact_match_accuracy` (higher is better)

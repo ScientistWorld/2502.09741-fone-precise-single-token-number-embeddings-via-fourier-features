@@ -1,5 +1,5 @@
 {
-  "_note": "Scaled setup. Model: Table 6 configuration 6 (hidden 384, intermediate 1536, 6 layers, 8 heads, 4 KV heads) with a 7-symbol vocabulary, 13.28M parameters. The paper's 37.55M model for the data-size experiments matches configuration 4 (hidden 256, 4 layers, ~3.9M) plus a 128,256 x 256 Llama-3 token table, so this gym's transformer body is larger than the paper's. Training: AdamW lr 1.5e-3, 5% warmup, cosine to 0.1x, batch 512 (paper: lr 5e-3, batch 512, 100 epochs); 500 epochs for decimal addition and subtraction, 100 for 3-digit multiplication. Training budgets: decimal addition 6,400 examples (the paper's headline setting), subtraction 3,200 (a point of the paper's Figure 3(b) data-size sweep; the paper's Table 1 subtraction row used 720,000), 3-digit multiplication 360,000 (Table 4). Held-out sets: 200,000 prompts for addition and subtraction, 80,000 for multiplication, drawn by the evaluator and disjoint from the training and validation pairs. Values marked 'figure' are read from the paper's plots and are approximate.",
+  "_note": "Scaled setup. Model: Table 6 configuration 6 (hidden 384, intermediate 1536, 6 layers, 8 heads, 4 KV heads) with a 7-symbol vocabulary, 13.28M parameters. The paper's 37.55M model for the data-size experiments matches configuration 4 (hidden 256, 4 layers, ~3.9M) plus a 128,256 x 256 Llama-3 token table, so this gym's transformer body is larger than the paper's. Training: AdamW, 5% warmup, cosine to 0.1x, batch 512 (paper: lr 5e-3, batch 512, 100 epochs); lr 1.5e-3 and 500 epochs for decimal addition and subtraction; 100 epochs for 3-digit multiplication with lr 2.5e-3, chosen on the validation split from {1e-3, 1.5e-3, 2.5e-3, 3.5e-3, 5e-3} (the paper also selects learning rates by validation). Training budgets: decimal addition 6,400 examples (the paper's headline setting), subtraction 3,200 (a point of the paper's Figure 3(b) data-size sweep; the paper's Table 1 subtraction row used 720,000), 3-digit multiplication 360,000 (Table 4). Held-out sets: 200,000 prompts for addition and subtraction, 80,000 for multiplication, drawn by the evaluator and disjoint from the training and validation pairs. Values marked 'figure' are read from the paper's plots and are approximate. Experiment weights: decimal 0.4, subtraction 0.4, multiplication 0.2 (multiplication is near its ceiling, 0.9993 held-out, so it mainly guards against regressions).",
   "_paper_reported": {
     "subtraction_table1_720k_train": {
       "fone": {
@@ -184,7 +184,7 @@
     },
     "subtraction_low_data": {
       "description": "5-digit integer subtraction (non-negative results) learned from only 3,200 training examples, a point of the paper's data-size sweep (Figure 3(b)) where the paper's own method is still short of perfect accuracy.",
-      "weight": 0.2,
+      "weight": 0.4,
       "primary_metric": "exact_match_accuracy",
       "setup": {
         "train_size": 3200,
@@ -251,7 +251,7 @@
     },
     "multiplication_core": {
       "description": "3-digit integer multiplication (6-digit products) learned from 360,000 training examples (Table 4; 72% of the 500,500 ordered operand pairs). Every held-out pair is absent from the training and validation data, so memorising pairs does not help.",
-      "weight": 0.4,
+      "weight": 0.2,
       "primary_metric": "exact_match_accuracy",
       "setup": {
         "train_size": 360000,

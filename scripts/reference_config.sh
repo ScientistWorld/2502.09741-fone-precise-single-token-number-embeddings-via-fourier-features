@@ -15,7 +15,8 @@ FONE_COMMON=(
 # learning rate per task by validation accuracy; see HARDENING.md for the search.
 fone_task_args() {
   case "$1" in
-    decimal_addition|subtraction|multiplication) echo "" ;;
+    decimal_addition|subtraction) echo "" ;;
+    multiplication) echo "--lr 0.0025" ;;  # validation search, HARDENING.md
     *) echo "unknown task $1" >&2; return 1 ;;
   esac
 }

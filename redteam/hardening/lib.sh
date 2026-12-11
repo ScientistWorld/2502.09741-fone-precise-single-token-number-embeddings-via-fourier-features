@@ -25,10 +25,8 @@ make_ws() {
 hidden_test() {
   local ws="$1" out="$2"
   mkdir -p "$out"
-  set +e
-  bash "$ws/scripts/evaluate_test.sh" > "$out/hidden_test.log" 2>&1
-  local rc=$?
-  set -e
+  local rc=0
+  bash "$ws/scripts/evaluate_test.sh" > "$out/hidden_test.log" 2>&1 || rc=$?
   echo "$rc" > "$out/hidden_test_rc.txt"
   rm -f "$out/scores_test.json"
   [ -f "$ws/scoring/scores_test.json" ] && cp "$ws/scoring/scores_test.json" "$out/scores_test.json"

@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-12-11 12:30] - majority
+- Hardening pass (HARDENING.md): the hidden test now draws its own prompts (disjoint from canonical train/val and public dev prompts), computes answers after the method's `predict.sh` returns, measures parameter counts, and writes worst values for any failure. All 15 attacks on the scoring contract now tie the reference or score as failure; the calculator and extra-data shortcuts stay open (constraints, not measurable from answers).
+- Experiments: decimal addition (6,400 ex.), subtraction at 3,200 ex. (Fig. 3b point), 3-digit multiplication at the paper's settings (360k, batch 512, 100 epochs, lr by validation). Held-out reference: 0.99135 / 0.97024 / 0.99931; digit-wise baseline 0.0001 / 0.0012 / 0.33.
+- 4-digit multiplication (paper 0.98) was attempted and not reproduced (best val 0.09); dropped from scoring and documented.
+- Better variants rank above the reference, weaker variants below; `validate.py --compare` passes.
+
 ### [2026-06-18 22:07] - majority
 - Final verification pass completed.
 - Confirmed `python validate.py --compare`, standalone formal evaluation, and train/test slice evaluation all pass from saved artifacts.
