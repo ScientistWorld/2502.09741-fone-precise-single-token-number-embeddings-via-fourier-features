@@ -6,7 +6,7 @@ The benchmark studies compact numerical representations for neural sequence mode
 
 ## Directional Focus
 
-Improve how numbers are embedded, processed and decoded so that a learned model gets more held-out answers exactly right at the same data and model budget. This matters most where current single-token approaches still fall short: learning from very few examples (subtraction with 3,200 examples) and harder operations (4-digit multiplication).
+Improve how numbers are embedded, processed and decoded so that a learned model gets more held-out answers exactly right at the same data and model budget. This matters most where current single-token approaches still fall short: learning from very few examples (subtraction with 3,200 examples) and harder operations (multiplication).
 
 ## Approach Scope
 

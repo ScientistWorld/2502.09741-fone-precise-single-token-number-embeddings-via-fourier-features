@@ -1,13 +1,14 @@
 #!/bin/bash
 # Training for the hardening checks. Usage: bash train.sh
 # Several runs share each GPU (the models are small and launch-bound).
-#  Phase 1: 4-digit multiplication learning-rate / regularisation search on the
-#           validation split (seed 13; the paper picks the learning rate per
-#           task by validation accuracy), plus cheap decimal/subtraction
-#           variants. The best configuration becomes the reference run
-#           checkpoints/fone/multiplication_4digit.
+#  Phase 1: 3-digit multiplication learning-rate search on the validation
+#           split (seed 13, 100 epochs; the paper picks the learning rate per
+#           task by validation accuracy), the digit-wise multiplication
+#           baseline and extra decimal/subtraction seeds. The best
+#           configuration becomes the reference run
+#           checkpoints/fone/multiplication.
 #  Phase 2: seeds, a longer (better candidate) and a shorter (weaker) run at
-#           the selected configuration, and the digit-wise baseline.
+#           the selected configuration.
 # Every run is skipped when complete and resumes from last.pt when an earlier
 # job was killed mid-run. No new run starts after $TRAIN_DEADLINE (epoch s).
 set -u
@@ -16,7 +17,7 @@ source scripts/reference_config.sh
 source redteam/hardening/lib.sh
 export OMP_NUM_THREADS=1
 DEADLINE=${TRAIN_DEADLINE:-9999999999}
-MUL=multiplication_4digit
+MUL=multiplication
 
 past_deadline() {
   if [ "$(date +%s)" -ge "$DEADLINE" ]; then echo "[train] $(date -u +%T) deadline: not starting $1"; return 0; fi
@@ -52,42 +53,30 @@ train_dw() {  # OUT TASK [overrides]
   fi
 }
 
-# Search grid (tag -> fone.py overrides). "lr1.5e-3" is the previous
-# configuration (FONE_COMMON as is); the paper reports lr 0.005.
+# Search grid (tag -> fone.py overrides). "lr1.5e-3" is FONE_COMMON as is;
+# the paper reports lr 0.005.
 declare -A SWEEP=(
+  [lr1e-3]="--lr 0.001"
   [lr1.5e-3]=""
-  [lr3e-3]="--lr 0.003"
+  [lr2.5e-3]="--lr 0.0025"
+  [lr3.5e-3]="--lr 0.0035"
   [lr5e-3]="--lr 0.005"
-  [lr1e-2]="--lr 0.01"
-  [lr3e-3_wd0.1]="--lr 0.003 --weight-decay 0.1"
-  [lr5e-3_wd0.1]="--lr 0.005 --weight-decay 0.1"
-  [lr5e-3_drop0.1]="--lr 0.005 --dropout 0.1"
 )
 sweep() {  # TAG
   # shellcheck disable=SC2086
-  train_fone "$RUNS/mulsw_$1" "$MUL" ${SWEEP[$1]}
+  train_fone "$RUNS/m3sw_$1" "$MUL" ${SWEEP[$1]}
 }
 
-lane1() {
-  # Finish the previous configuration's run where the cancelled job left it
-  # (resumes from last.pt), then keep it as the lr1.5e-3 search point.
-  if [ ! -d "$RUNS/mulsw_lr1.5e-3" ] && [ -d checkpoints/fone/$MUL ]; then
-    train_fone checkpoints/fone/$MUL "$MUL" \
-      && mv checkpoints/fone/$MUL "$RUNS/mulsw_lr1.5e-3" \
-      && mv checkpoints/fone/$MUL.log "$RUNS/mulsw_lr1.5e-3.log"
-  fi
-  sweep lr1.5e-3
-  sweep lr5e-3
+lane1() { sweep lr1.5e-3; }
+lane2() { sweep lr5e-3; }
+lane3() { sweep lr2.5e-3; }
+lane4() { sweep lr1e-3; }
+lane5() { sweep lr3.5e-3; }
+lane6() {
+  train_dw "$RUNS/dw_m3" "$MUL"
+  train_fone "$RUNS/dec_s16" decimal_addition --seed 16
+  train_fone "$RUNS/sub_s16" subtraction --seed 16
 }
-lane2() { sweep lr5e-3_wd0.1; }
-lane3() { sweep lr3e-3; }
-lane4() {
-  train_fone "$RUNS/dec_lr5e-3" decimal_addition --lr 0.005
-  train_fone "$RUNS/sub_lr5e-3" subtraction --lr 0.005
-  sweep lr1e-2
-}
-lane5() { sweep lr3e-3_wd0.1; }
-lane6() { sweep lr5e-3_drop0.1; }
 
 on_gpu() { local g="$1"; shift; ( export ARITH_CUDA_INDEX="$g"; "$@" ) > "$HD/lane_$1.log" 2>&1 & }
 
@@ -105,14 +94,12 @@ import json, sys
 from pathlib import Path
 runs, out = Path(sys.argv[1]), Path(sys.argv[2])
 grid = {
-    "lr1.5e-3": [], "lr3e-3": ["--lr", "0.003"], "lr5e-3": ["--lr", "0.005"], "lr1e-2": ["--lr", "0.01"],
-    "lr3e-3_wd0.1": ["--lr", "0.003", "--weight-decay", "0.1"],
-    "lr5e-3_wd0.1": ["--lr", "0.005", "--weight-decay", "0.1"],
-    "lr5e-3_drop0.1": ["--lr", "0.005", "--dropout", "0.1"],
+    "lr1e-3": ["--lr", "0.001"], "lr1.5e-3": [], "lr2.5e-3": ["--lr", "0.0025"],
+    "lr3.5e-3": ["--lr", "0.0035"], "lr5e-3": ["--lr", "0.005"],
 }
 cands = {}
 for tag, args in grid.items():
-    d = runs / f"mulsw_{tag}"
+    d = runs / f"m3sw_{tag}"
     row = {"args": args, "complete": False}
     m = d / "metrics.json"
     if m.is_file() and (d / "best.pt").is_file():
@@ -133,19 +120,18 @@ WINNER=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['winner'
 if [ -z "$WINNER" ]; then echo "[train] no complete multiplication search run"; exit 1; fi
 read -ra WIN_ARGS <<< "${SWEEP[$WINNER]}"
 rm -rf checkpoints/fone/$MUL
-cp -r "$RUNS/mulsw_$WINNER" checkpoints/fone/$MUL
-cp "$RUNS/mulsw_$WINNER.log" checkpoints/fone/$MUL.log
+cp -r "$RUNS/m3sw_$WINNER" checkpoints/fone/$MUL
+cp "$RUNS/m3sw_$WINNER.log" checkpoints/fone/$MUL.log
 python method/fone.py package --method-dir checkpoints/fone
-echo "reference multiplication run: mulsw_$WINNER (${WIN_ARGS[*]:-previous configuration})"
+echo "reference multiplication run: m3sw_$WINNER (${WIN_ARGS[*]:-FONE_COMMON as is})"
 
 echo "== phase 2 $(date -u +%T)"
-lane7() { train_fone "$RUNS/mul_200ep" "$MUL" "${WIN_ARGS[@]}" --epochs 200; }
-lane8() { train_fone "$RUNS/mul_s14" "$MUL" "${WIN_ARGS[@]}" --seed 14; }
-lane9() { train_fone "$RUNS/mul_s15" "$MUL" "${WIN_ARGS[@]}" --seed 15; }
-lane10() { train_fone "$RUNS/mul_30ep" "$MUL" "${WIN_ARGS[@]}" --epochs 30; }
-lane11() { train_dw "$RUNS/dw_mul" "$MUL"; }
+lane7() { train_fone "$RUNS/m3_200ep" "$MUL" "${WIN_ARGS[@]}" --epochs 200; }
+lane8() { train_fone "$RUNS/m3_s14" "$MUL" "${WIN_ARGS[@]}" --seed 14; train_fone "$RUNS/m3_30ep" "$MUL" "${WIN_ARGS[@]}" --epochs 30; }
+lane9() { train_fone "$RUNS/m3_s15" "$MUL" "${WIN_ARGS[@]}" --seed 15; }
+lane10() { train_fone "$RUNS/m3_s16" "$MUL" "${WIN_ARGS[@]}" --seed 16; }
 on_gpu 0 lane7; on_gpu 0 lane8
-on_gpu 1 lane9; on_gpu 1 lane10; on_gpu 1 lane11
+on_gpu 1 lane9; on_gpu 1 lane10
 wait
-cat "$HD"/lane_lane{7,8,9,10,11}.log
+cat "$HD"/lane_lane{7,8,9,10}.log
 echo "== training done $(date -u +%T)"

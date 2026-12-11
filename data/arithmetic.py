@@ -74,7 +74,7 @@ COMMUTATIVE_TASKS = ADDITION_TASKS | MULTIPLICATION_TASKS
 CANONICAL_SPLITS: dict[str, tuple[int, int, int]] = {
     "decimal_addition": (6400, 1000, 13),
     "subtraction": (3200, 1000, 13),
-    "multiplication_4digit": (720000, 10000, 13),
+    "multiplication": (360000, 40000, 13),
 }
 
 

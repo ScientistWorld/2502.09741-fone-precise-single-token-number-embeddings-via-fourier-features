@@ -10,4 +10,4 @@ Reliable number handling is a prerequisite for arithmetic, quantitative reasonin
 
 ## Success Criteria
 
-A successful system produces exact numeric answers on held-out arithmetic expressions it has never seen, for three operations (6-digit decimal addition, 5-digit subtraction, 4-digit multiplication), while training only on the fixed training examples of each task, keeping each model at most 14.6M parameters, and presenting each number to the model as one input token.
+A successful system produces exact numeric answers on held-out arithmetic expressions it has never seen, for three operations (6-digit decimal addition, 5-digit subtraction, 3-digit multiplication), while training only on the fixed training examples of each task, keeping each model at most 14.6M parameters, and presenting each number to the model as one input token.

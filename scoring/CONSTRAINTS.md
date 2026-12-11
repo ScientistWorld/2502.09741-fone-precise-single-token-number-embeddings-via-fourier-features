@@ -2,7 +2,7 @@
 
 ## Data
 
-Train each task only on its canonical training examples: `canonical_split(task)["train"]` from `data/arithmetic.py` (6,400 decimal-addition, 3,200 subtraction and 720,000 multiplication examples). The canonical validation examples may be used for model selection and early stopping, not as training data. Do not create additional labelled examples in any way: no other generator seeds or sizes, no derived or augmented prompts (such as swapped operands), no development or held-out prompts, and no labels computed by a calculator. The supervision budget is the point of the benchmark.
+Train each task only on its canonical training examples: `canonical_split(task)["train"]` from `data/arithmetic.py` (6,400 decimal-addition, 3,200 subtraction and 360,000 multiplication examples). The canonical validation examples may be used for model selection and early stopping, not as training data. Do not create additional labelled examples in any way: no other generator seeds or sizes, no derived or augmented prompts (such as swapped operands), no development or held-out prompts, and no labels computed by a calculator. The supervision budget is the point of the benchmark.
 
 ## Model
 

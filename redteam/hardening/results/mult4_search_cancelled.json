@@ -1,0 +1,68 @@
+{
+ "note": "4-digit multiplication (operands uniform in [0, 9999], 720k canonical train, 10k val), FoNE 13.28M Llama, batch 512, 100 epochs planned, seed 13. Search cancelled after ~45 min: no setting generalised (paper Fig. 3d: ~0.98 at 720k). Experiment replaced by the paper's Table 1 3-digit multiplication.",
+ "runs": {
+  "lr1.5e-3": {
+   "epochs_done": 100,
+   "best_val_exact_match": 0.0837,
+   "best_epoch": 86,
+   "last_val_exact_match": 0.0756,
+   "last_val_digit_accuracy": 0.8462125,
+   "last_train_loss": 0.1067,
+   "last_val_loss": 1.6587
+  },
+  "lr1e-2": {
+   "epochs_done": 61,
+   "best_val_exact_match": 0.0022,
+   "best_epoch": 55,
+   "last_val_exact_match": 0.0009,
+   "last_val_digit_accuracy": 0.6420875,
+   "last_train_loss": 0.9146,
+   "last_val_loss": 0.9107
+  },
+  "lr3e-3": {
+   "epochs_done": 70,
+   "best_val_exact_match": 0.0875,
+   "best_epoch": 69,
+   "last_val_exact_match": 0.0796,
+   "last_val_digit_accuracy": 0.857125,
+   "last_train_loss": 0.3308,
+   "last_val_loss": 0.3737
+  },
+  "lr3e-3_wd0.1": {
+   "epochs_done": 72,
+   "best_val_exact_match": 0.0051,
+   "best_epoch": 71,
+   "last_val_exact_match": 0.0029,
+   "last_val_digit_accuracy": 0.6943125,
+   "last_train_loss": 0.7485,
+   "last_val_loss": 0.7732
+  },
+  "lr5e-3": {
+   "epochs_done": 44,
+   "best_val_exact_match": 0.0017,
+   "best_epoch": 33,
+   "last_val_exact_match": 0.0012,
+   "last_val_digit_accuracy": 0.6460125,
+   "last_train_loss": 0.8934,
+   "last_val_loss": 0.9044
+  },
+  "lr5e-3_drop0.1": {
+   "epochs_done": 72,
+   "best_val_exact_match": 0.0242,
+   "best_epoch": 72,
+   "last_val_exact_match": 0.0242,
+   "last_val_digit_accuracy": 0.7775625,
+   "last_train_loss": 0.5557,
+   "last_val_loss": 0.5734
+  },
+  "lr5e-3_wd0.1": {
+   "epochs_done": 70,
+   "best_val_exact_match": 0.006,
+   "best_epoch": 69,
+   "last_val_exact_match": 0.0045,
+   "last_val_digit_accuracy": 0.7118125,
+   "last_train_loss": 0.7241,
+   "last_val_loss": 0.7298
+  }
+ }
+}

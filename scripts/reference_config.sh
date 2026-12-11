@@ -15,7 +15,7 @@ FONE_COMMON=(
 # learning rate per task by validation accuracy; see HARDENING.md for the search.
 fone_task_args() {
   case "$1" in
-    decimal_addition|subtraction|multiplication_4digit) echo "" ;;
+    decimal_addition|subtraction|multiplication) echo "" ;;
     *) echo "unknown task $1" >&2; return 1 ;;
   esac
 }
@@ -24,7 +24,7 @@ fone_epochs() {
   case "$1" in
     decimal_addition) echo 500 ;;
     subtraction) echo 500 ;;
-    multiplication_4digit) echo 100 ;;
+    multiplication) echo 100 ;;
     *) echo "unknown task $1" >&2; return 1 ;;
   esac
 }
@@ -34,12 +34,12 @@ digitwise_epochs() {
   case "$1" in
     decimal_addition) echo 120 ;;
     subtraction) echo 120 ;;
-    multiplication_4digit) echo 30 ;;
+    multiplication) echo 30 ;;
     *) echo "unknown task $1" >&2; return 1 ;;
   esac
 }
 
-SCORED_TASKS=(decimal_addition subtraction multiplication_4digit)
+SCORED_TASKS=(decimal_addition subtraction multiplication)
 
 # True when DIR holds a finished training run (best.pt + metrics.json with complete=true).
 run_complete() {

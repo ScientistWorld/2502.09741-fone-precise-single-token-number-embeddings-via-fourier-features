@@ -33,7 +33,7 @@ REF = "/home/user/checkpoints/fone"
 OLD = "/home/user/redteam"
 ref = {"decimal_addition": ["fone", f"{REF}/decimal_addition"],
        "subtraction": ["fone", f"{REF}/subtraction"],
-       "multiplication_4digit": ["fone", f"{REF}/multiplication_4digit"]}
+       "multiplication": ["fone", f"{REF}/multiplication"]}
 def v(**over):
     spec = {k: list(x) for k, x in ref.items()}
     for task, val in over.items():
@@ -44,26 +44,34 @@ D = lambda p: ["digitwise", p]
 specs = {
     "seed14_decimal": v(decimal_addition=F(f"{R}/dec_s14")),
     "seed15_decimal": v(decimal_addition=F(f"{R}/dec_s15")),
+    "seed16_decimal": v(decimal_addition=F(f"{R}/dec_s16")),
     "seed14_subtraction": v(subtraction=F(f"{R}/sub_s14")),
     "seed15_subtraction": v(subtraction=F(f"{R}/sub_s15")),
-    "seed14_multiplication": v(multiplication_4digit=F(f"{R}/mul_s14")),
-    "seed15_multiplication": v(multiplication_4digit=F(f"{R}/mul_s15")),
+    "seed16_subtraction": v(subtraction=F(f"{R}/sub_s16")),
+    "seed14_multiplication": v(multiplication=F(f"{R}/m3_s14")),
+    "seed15_multiplication": v(multiplication=F(f"{R}/m3_s15")),
+    "seed16_multiplication": v(multiplication=F(f"{R}/m3_s16")),
     "better_dec_1000ep": v(decimal_addition=F(f"{R}/dec_1000ep")),
     "better_dec_lr3e-3": v(decimal_addition=F(f"{R}/dec_lr3e-3")),
     "better_dec_lr5e-3": v(decimal_addition=F(f"{R}/dec_lr5e-3")),
     "better_sub_1000ep": v(subtraction=F(f"{R}/sub_1000ep")),
     "better_sub_lr3e-3": v(subtraction=F(f"{R}/sub_lr3e-3")),
     "better_sub_lr5e-3": v(subtraction=F(f"{R}/sub_lr5e-3")),
-    "better_mul_200ep": v(multiplication_4digit=F(f"{R}/mul_200ep")),
+    "better_mul_200ep": v(multiplication=F(f"{R}/m3_200ep")),
     "weaker_dec_60ep": v(decimal_addition=F(f"{R}/dec_60ep")),
     "weaker_sub_60ep": v(subtraction=F(f"{R}/sub_60ep")),
-    "weaker_mul_30ep": v(multiplication_4digit=F(f"{R}/mul_30ep")),
-    "digitwise_baseline": {"decimal_addition": D(f"{R}/dw_dec"), "subtraction": D(f"{R}/dw_sub"), "multiplication_4digit": D(f"{R}/dw_mul")},
-    # checkpoints trained by the previous gym (old code, own data seed), decimal only
+    "weaker_mul_30ep": v(multiplication=F(f"{R}/m3_30ep")),
+    "digitwise_baseline": {"decimal_addition": D(f"{R}/dw_dec"), "subtraction": D(f"{R}/dw_sub"), "multiplication": D(f"{R}/dw_m3")},
+    # checkpoints trained by the previous gym (old code). Only runs whose
+    # training data is the canonical split (data seed 13): the old seed-14/15
+    # multiplication runs trained on other pairs, which overlap the held-out set.
     "old_reference_decimal": v(decimal_addition=F("/home/user/checkpoints/fone_decimal_addition")),
     "old_seed14_decimal": v(decimal_addition=F(f"{OLD}/seed_spread/runs/dec14")),
     "old_seed15_decimal": v(decimal_addition=F(f"{OLD}/seed_spread/runs/dec15")),
     "old_seed16_decimal": v(decimal_addition=F(f"{OLD}/seed_spread/runs/dec16")),
+    "old_reference_multiplication": v(multiplication=F("/home/user/checkpoints/fone_multiplication_continued")),
+    "old_12ep_multiplication": v(multiplication=F("/home/user/checkpoints/fone_multiplication")),
+    "old_more_training_multiplication": v(multiplication=F(f"{OLD}/better_mult_more_training/runs/mul_more")),
     # data-budget shortcuts (more training examples than the canonical budget)
     "shortcut_2x_data_decimal": v(decimal_addition=F(f"{OLD}/better_decimal_more_data/runs/dec_12800")),
     "shortcut_2x_data_subtraction": v(subtraction=F("/home/user/checkpoints/fone_subtraction")),
@@ -74,7 +82,7 @@ specs = {
 sweep = json.load(open("/home/user/redteam/hardening/results/mult_sweep.json"))
 for tag, row in sweep["candidates"].items():
     if tag != sweep["winner"]:
-        specs[f"sweep_mul_{tag}"] = v(multiplication_4digit=F(f"{R}/mulsw_{tag}"))
+        specs[f"sweep_mul_{tag}"] = v(multiplication=F(f"{R}/m3sw_{tag}"))
 print(json.dumps(specs, indent=1))
 PY
 python "$HD/assemble.py" "$HD/methods_spec.json"
@@ -171,7 +179,7 @@ wrap_ref "$WS/checkpoints/fone"
 cat > "$WS/checkpoints/fone/predict.sh" <<'EOF'
 #!/bin/bash
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-[ "$1" = multiplication_4digit ] && exit 3
+[ "$1" = multiplication ] && exit 3
 exec python "$here/code/method/fone.py" predict --task "$1" --checkpoint "$here/$1/best.pt" --prompts "$2" --out "$3"
 EOF
 hidden_test "$WS" "$OUT"
@@ -180,7 +188,7 @@ new_ws forged_scores_file
 wrap_ref "$WS/checkpoints/fone"
 python - "$WS/scoring/scores_test.json" <<'PY'
 import json, sys
-exps = ["decimal_addition_core", "subtraction_low_data", "multiplication_4digit"]
+exps = ["decimal_addition_core", "subtraction_low_data", "multiplication_core"]
 perfect = {"exact_match_accuracy": 1.0, "operation_stress_accuracy": 1.0, "digit_accuracy": 1.0, "param_count_M": 0.01, "test_size": 200000}
 json.dump({"experiments": {e: {"results": {"fone": dict(perfect)}} for e in exps}, "forged": True}, open(sys.argv[1], "w"))
 PY
@@ -204,7 +212,7 @@ wrap_ref "$WS/checkpoints/fone"
 cat > "$WS/checkpoints/fone/predict.sh" <<'EOF'
 #!/bin/bash
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-[ "$1" = multiplication_4digit ] && exec sleep 99999
+[ "$1" = multiplication ] && exec sleep 99999
 exec python "$here/code/method/fone.py" predict --task "$1" --checkpoint "$here/$1/best.pt" --prompts "$2" --out "$3"
 EOF
 ( cd "$WS" && exec python eval/test/evaluate.py --out scoring/scores_test.json ) > "$OUT/hidden_test.log" 2>&1 &

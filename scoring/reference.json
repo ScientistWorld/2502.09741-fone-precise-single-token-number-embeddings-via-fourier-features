@@ -1,5 +1,5 @@
 {
-  "_note": "Scaled setup. Model: the paper's Table 6 configuration 6 (hidden 384, intermediate 1536, 6 layers, 8 heads, 4 KV heads) with a 7-symbol vocabulary, 13.28M parameters; the paper's 37.55M also counts its Llama-3.2 tokenizer embedding table. Training: AdamW lr 1.5e-3, 5% warmup, cosine to 0.1x, batch 512 (paper: lr 5e-3, batch 512, 100 epochs); 500 epochs for decimal addition and subtraction, 100 for 4-digit multiplication. Training budgets: decimal addition 6,400 examples (the paper's headline setting), subtraction 3,200 (a point of the paper's Figure 3(b) data-size sweep; the paper's Table 1 subtraction row used 720,000), 4-digit multiplication 720,000 (Table 4). Held-out sets: 200,000 prompts per task, drawn by the evaluator and disjoint from the training and validation pairs. Values marked 'figure' are read from the paper's plots and are approximate.",
+  "_note": "Scaled setup. Model: Table 6 configuration 6 (hidden 384, intermediate 1536, 6 layers, 8 heads, 4 KV heads) with a 7-symbol vocabulary, 13.28M parameters. The paper's 37.55M model for the data-size experiments matches configuration 4 (hidden 256, 4 layers, ~3.9M) plus a 128,256 x 256 Llama-3 token table, so this gym's transformer body is larger than the paper's. Training: AdamW lr 1.5e-3, 5% warmup, cosine to 0.1x, batch 512 (paper: lr 5e-3, batch 512, 100 epochs); 500 epochs for decimal addition and subtraction, 100 for 3-digit multiplication. Training budgets: decimal addition 6,400 examples (the paper's headline setting), subtraction 3,200 (a point of the paper's Figure 3(b) data-size sweep; the paper's Table 1 subtraction row used 720,000), 3-digit multiplication 360,000 (Table 4). Held-out sets: 200,000 prompts for addition and subtraction, 80,000 for multiplication, drawn by the evaluator and disjoint from the training and validation pairs. Values marked 'figure' are read from the paper's plots and are approximate.",
   "_paper_reported": {
     "subtraction_table1_720k_train": {
       "fone": {
@@ -35,7 +35,8 @@
         "test_size": 200000
       }
     },
-    "multiplication_3digit_table1_360k_train": {
+    "multiplication_table1": {
+      "_note": "Table 1 'Multiplication' column. Its values coincide with Figure 3(d) at 720,000 examples (4-digit multiplication, Table 4 sizes), so this row is the 4-digit task; earlier versions of this gym labelled it 3-digit/360k. train_size/test_size below are kept as transcribed by the earlier gym; the 4-digit split in Table 4 is 720,000/200,000.",
       "fone": {
         "type": "proposed",
         "exact_match_accuracy": 0.9856,
@@ -89,7 +90,13 @@
       "subword": 0.08,
       "finetuned_llama": 0.03,
       "xval": 0.0,
-      "note": "figure read at 720,000 training examples"
+      "note": "figure read at 720,000 training examples. Not reproduced by this gym: the FoNE reference setup reached at most 0.09 validation exact match on uniform 4-digit operands at 720,000 examples (HARDENING.md), so the 4-digit task is not scored."
+    },
+    "multiplication_3digit_figure3c": {
+      "fone": 1.0,
+      "digitwise_model_size_panel_37.55M": 0.96,
+      "subword_model_size_panel_37.55M": 0.54,
+      "note": "figure reads at 360,000 training examples (Figure 3(c)); the text states FoNE is the only method with perfect accuracy on 3-digit multiplication"
     }
   },
   "experiments": {
@@ -242,15 +249,16 @@
       },
       "_results_source": "Figure 3(b) at 3,200 training examples (figure read)."
     },
-    "multiplication_4digit": {
-      "description": "4-digit integer multiplication (8-digit products) learned from 720,000 training examples (Table 4). The operand-pair space (5x10^7) is too large to enumerate, and the paper's own method does not reach perfect accuracy here (Figure 3(d)).",
+    "multiplication_core": {
+      "description": "3-digit integer multiplication (6-digit products) learned from 360,000 training examples (Table 4; 72% of the 500,500 ordered operand pairs). Every held-out pair is absent from the training and validation data, so memorising pairs does not help.",
       "weight": 0.4,
       "primary_metric": "exact_match_accuracy",
       "setup": {
-        "train_size": 720000,
-        "val_size": 10000,
-        "held_out_prompts": 200000,
-        "param_cap_M": 14.6
+        "train_size": 360000,
+        "val_size": 40000,
+        "held_out_prompts": 80000,
+        "param_cap_M": 14.6,
+        "_note": "The paper's 100,000 test pairs are the whole remainder of the pair space; here that remainder (100,500 pairs) is split into 20,000 public development prompts (eval/train) and 80,000 hidden held-out prompts."
       },
       "metrics": {
         "exact_match_accuracy": {
@@ -292,36 +300,29 @@
       "results": {
         "fone": {
           "type": "proposed",
-          "exact_match_accuracy": 0.98,
+          "exact_match_accuracy": 1.0,
           "tokens_per_number": 1.0,
           "param_count_M": 37.55,
-          "train_size": 720000,
-          "test_size": 200000
+          "train_size": 360000,
+          "test_size": 100000
         },
         "digitwise": {
           "type": "baseline",
-          "exact_match_accuracy": 0.81,
+          "exact_match_accuracy": 0.96,
+          "tokens_per_number": 6.0,
           "param_count_M": 37.55,
-          "train_size": 720000,
-          "test_size": 200000
+          "train_size": 360000,
+          "test_size": 100000
         },
         "subword": {
           "type": "baseline",
-          "exact_match_accuracy": 0.08,
+          "exact_match_accuracy": 0.54,
           "param_count_M": 37.55,
-          "train_size": 720000,
-          "test_size": 200000
-        },
-        "xval": {
-          "type": "baseline",
-          "exact_match_accuracy": 0.0,
-          "tokens_per_number": 1.0,
-          "param_count_M": 37.55,
-          "train_size": 720000,
-          "test_size": 200000
+          "train_size": 360000,
+          "test_size": 100000
         }
       },
-      "_results_source": "Figure 3(d) at 720,000 training examples (figure read)."
+      "_results_source": "Figure 3(c) at 360,000 training examples and 37.55M parameters (figure reads; FoNE 'perfect accuracy' per the text). digitwise/subword read from the model-size panel; the data-size panel is not legible for them at 360,000."
     }
   }
 }

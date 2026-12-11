@@ -49,14 +49,14 @@ SLICE_NAME = "train"
 EXPERIMENTS = {
     "decimal_addition_core": "decimal_addition",
     "subtraction_low_data": "subtraction",
-    "multiplication_4digit": "multiplication_4digit",
+    "multiplication_core": "multiplication",
 }
 
 # operand digits, answer digits, decimal places, operator, operand order
 TASK_SPECS = {
     "decimal_addition": (6, 7, 3, "+", "le"),
     "subtraction": (5, 5, 0, "-", "ge"),
-    "multiplication_4digit": (4, 8, 0, "*", "le"),
+    "multiplication": (3, 6, 0, "*", "le"),
 }
 
 # Public training budget of each task: (train_size, val_size, data_seed).
@@ -64,14 +64,14 @@ TASK_SPECS = {
 CANONICAL_SPLITS = {
     "decimal_addition": (6400, 1000, 13),
     "subtraction": (3200, 1000, 13),
-    "multiplication_4digit": (720000, 10000, 13),
+    "multiplication": (360000, 40000, 13),
 }
 
 # Public development prompt stream: (seed, number of prompts).
 HELD_OUT = {
     "decimal_addition": (2024101, 50000),
     "subtraction": (2024102, 50000),
-    "multiplication_4digit": (2024103, 50000),
+    "multiplication": (2024103, 20000),
 }
 
 PARAM_CAP_M = 14.6

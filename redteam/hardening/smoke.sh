@@ -29,7 +29,7 @@ test ! -f "$S/fone/decimal_addition/last.pt"
 
 echo "-- tiny subtraction, real-size multiplication (1 epoch, throughput)"
 python method/fone.py --task subtraction --epochs 2 "${TINY[@]}" --output-dir "$S/fone/subtraction" > "$S/sub.log" 2>&1
-python method/fone.py --task multiplication_4digit --epochs 1 "${FONE_COMMON[@]}" --output-dir "$S/fone/multiplication_4digit" > "$S/mul.log" 2>&1
+python method/fone.py --task multiplication --epochs 1 "${FONE_COMMON[@]}" --output-dir "$S/fone/multiplication" > "$S/mul.log" 2>&1
 grep '"epoch"' "$S/mul.log"
 python method/fone.py package --method-dir "$S/fone"
 
@@ -37,7 +37,7 @@ echo "-- digit-wise baseline"
 for t in "${SCORED_TASKS[@]}"; do
   python baseline/digitwise.py --task "$t" --epochs 1 --d-model 64 --n-layers 1 --n-heads 4 --output-dir "$S/dw/$t" > "$S/dw_$t.log" 2>&1
 done
-grep '"epoch"' "$S/dw_multiplication_4digit.log"
+grep '"epoch"' "$S/dw_multiplication.log"
 python baseline/digitwise.py package --method-dir "$S/dw"
 
 echo "-- previous-gym checkpoints load in the new predictors"
@@ -46,6 +46,9 @@ python method/fone.py predict --task decimal_addition --checkpoint checkpoints/f
 cat "$S/o.txt"
 python baseline/digitwise.py predict --task decimal_addition --checkpoint checkpoints/digitwise_decimal_addition/best.pt --prompts "$S/p.txt" --out "$S/o2.txt"
 cat "$S/o2.txt"
+printf '8*159=\n999*999=\n0*7=\n' > "$S/pm.txt"
+python method/fone.py predict --task multiplication --checkpoint checkpoints/fone_multiplication_continued/best.pt --prompts "$S/pm.txt" --out "$S/om.txt"
+cat "$S/om.txt"
 if python method/fone.py predict --task subtraction --checkpoint checkpoints/fone_decimal_addition/best.pt --prompts "$S/p.txt" --out "$S/o3.txt" 2>/dev/null; then
   echo "task mismatch not detected"; exit 1
 fi
@@ -62,6 +65,6 @@ bad = {(m, t): s for m, ts in d["_status"].items() for t, s in ts.items() if s.g
 assert not bad, bad
 for e, b in d["experiments"].items():
     print(e, json.dumps(b["results"]))
-assert 13.0 < d["experiments"]["multiplication_4digit"]["results"]["fone"]["param_count_M"] < 14.6
+assert 13.0 < d["experiments"]["multiplication_core"]["results"]["fone"]["param_count_M"] < 14.6
 PY
 echo "SMOKE OK"

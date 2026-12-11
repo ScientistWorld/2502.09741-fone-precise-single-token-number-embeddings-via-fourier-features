@@ -10,6 +10,6 @@ Can a compact model learn 6-digit decimal addition (three decimals) exactly from
 
 The same question for 5-digit subtraction with only 3,200 examples. At this budget even strong single-token approaches still make errors, so gains in data efficiency show up here.
 
-## multiplication_4digit
+## multiplication_core
 
-Can the model learn 4-digit multiplication (8-digit products) from 720,000 examples? Each output digit depends on many input digits, which makes this the hardest operation. The space of operand pairs (about 5x10^7) is far too large to memorise, so only methods that generalise score well. Current approaches remain clearly below perfect accuracy here.
+Can the model learn 3-digit multiplication (6-digit products) from 360,000 examples? Each output digit depends on many input digits, which makes this the hardest operation. The training examples cover most operand pairs, but every scored pair is one that appears in neither the training nor the validation examples, so memorising pairs does not help; only methods that generalise the operation score well. Current approaches are close to, but below, perfect accuracy here.

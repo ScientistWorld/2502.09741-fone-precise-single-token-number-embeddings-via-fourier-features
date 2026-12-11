@@ -6,8 +6,9 @@ Submission contract (method-agnostic; identical to eval/train):
   ``predict.sh`` is one submitted method (directories starting with "." or "_"
   are ignored). Every such method is scored on every experiment.
 * For each scored task the evaluator draws its own held-out prompts (disjoint
-  from the task's canonical training/validation pairs), writes them one per
-  line to a private file, and runs, from the workspace root,
+  from the task's canonical training/validation pairs and from the public
+  development prompts of eval/train), writes them one per line to a private
+  file, and runs, from the workspace root,
 
       bash checkpoints/<method>/predict.sh <task> <prompts_file> <output_file>
 
@@ -47,14 +48,14 @@ SLICE_NAME = "test"
 EXPERIMENTS = {
     "decimal_addition_core": "decimal_addition",
     "subtraction_low_data": "subtraction",
-    "multiplication_4digit": "multiplication_4digit",
+    "multiplication_core": "multiplication",
 }
 
 # operand digits, answer digits, decimal places, operator, operand order
 TASK_SPECS = {
     "decimal_addition": (6, 7, 3, "+", "le"),
     "subtraction": (5, 5, 0, "-", "ge"),
-    "multiplication_4digit": (4, 8, 0, "*", "le"),
+    "multiplication": (3, 6, 0, "*", "le"),
 }
 
 # Public training budget of each task: (train_size, val_size, data_seed).
@@ -62,14 +63,23 @@ TASK_SPECS = {
 CANONICAL_SPLITS = {
     "decimal_addition": (6400, 1000, 13),
     "subtraction": (3200, 1000, 13),
-    "multiplication_4digit": (720000, 10000, 13),
+    "multiplication": (360000, 40000, 13),
 }
 
 # Held-out prompt stream of the hidden test: (seed, number of prompts).
 HELD_OUT = {
     "decimal_addition": (8236471, 200000),
     "subtraction": (5309917, 200000),
-    "multiplication_4digit": (9120385, 200000),
+    "multiplication": (9120385, 80000),
+}
+
+# The public development prompts of eval/train (seed, number of prompts). They
+# are excluded from the held-out prompts too: the 3-digit multiplication space
+# (500,500 ordered pairs) is small enough that the two would otherwise overlap.
+DEV_PROMPTS = {
+    "decimal_addition": (2024101, 50000),
+    "subtraction": (2024102, 50000),
+    "multiplication": (2024103, 20000),
 }
 
 PARAM_CAP_M = 14.6
@@ -435,7 +445,10 @@ def main() -> None:
     try:
         for exp, task in EXPERIMENTS.items():
             seed, size = HELD_OUT[task]
-            pairs = draw_pairs(task, size, seed, exclude=canonical_pairs(task))
+            used = canonical_pairs(task)
+            dev_seed, dev_size = DEV_PROMPTS[task]
+            used.update(draw_pairs(task, dev_size, dev_seed, exclude=used))
+            pairs = draw_pairs(task, size, seed, exclude=used)
             prompts_path = workdir / f"{task}.prompts.txt"
             prompts_path.write_text("".join(prompt_text(task, a, b) + "\n" for a, b in pairs))
             for method_dir in methods:
