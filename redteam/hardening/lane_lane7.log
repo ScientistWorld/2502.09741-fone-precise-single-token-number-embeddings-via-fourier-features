@@ -1,0 +1,2 @@
+[train] 10:06:15 gpu0 start /home/user/redteam/hardening/runs/m3_200ep --lr 0.0025 --epochs 200
+[train] 10:43:21 done /home/user/redteam/hardening/runs/m3_200ep best_val 0.99975 epochs 200 elapsed_s 2144.3

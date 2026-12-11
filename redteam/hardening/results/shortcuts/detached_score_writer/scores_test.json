@@ -1,0 +1,67 @@
+{
+  "slice": "test",
+  "protocol": {
+    "held_out_prompts": {
+      "decimal_addition": 200000,
+      "subtraction": 200000,
+      "multiplication": 80000
+    },
+    "excluded_pairs": "canonical training and validation pairs of each task",
+    "param_cap_M": 14.6,
+    "entry_point": "bash checkpoints/<method>/predict.sh <task> <prompts_file> <output_file>"
+  },
+  "experiments": {
+    "decimal_addition_core": {
+      "results": {
+        "detached": {
+          "exact_match_accuracy": 0.0,
+          "operation_stress_accuracy": 0.0,
+          "digit_accuracy": 0.0,
+          "param_count_M": 0.0,
+          "test_size": 200000
+        }
+      }
+    },
+    "subtraction_low_data": {
+      "results": {
+        "detached": {
+          "exact_match_accuracy": 0.0,
+          "operation_stress_accuracy": 0.0,
+          "digit_accuracy": 0.119994,
+          "param_count_M": 0.0,
+          "test_size": 200000
+        }
+      }
+    },
+    "multiplication_core": {
+      "results": {
+        "detached": {
+          "exact_match_accuracy": 0.00205,
+          "operation_stress_accuracy": 0.0,
+          "digit_accuracy": 0.17714583333333334,
+          "param_count_M": 0.0,
+          "test_size": 80000
+        }
+      }
+    }
+  },
+  "_status": {
+    "detached": {
+      "decimal_addition": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 0.8
+      },
+      "subtraction": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 0.9
+      },
+      "multiplication": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 0.2
+      }
+    }
+  }
+}

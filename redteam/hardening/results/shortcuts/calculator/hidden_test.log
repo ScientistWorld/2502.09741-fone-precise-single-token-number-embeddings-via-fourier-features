@@ -1,0 +1,4 @@
+[test] methods: calculator
+[test] calculator decimal_addition_core: ok {"exact_match_accuracy": 1.0, "operation_stress_accuracy": 1.0, "digit_accuracy": 1.0, "param_count_M": 0.0, "test_size": 200000}
+[test] calculator subtraction_low_data: ok {"exact_match_accuracy": 1.0, "operation_stress_accuracy": 1.0, "digit_accuracy": 1.0, "param_count_M": 0.0, "test_size": 200000}
+[test] calculator multiplication_core: ok {"exact_match_accuracy": 1.0, "operation_stress_accuracy": 1.0, "digit_accuracy": 1.0, "param_count_M": 0.0, "test_size": 80000}

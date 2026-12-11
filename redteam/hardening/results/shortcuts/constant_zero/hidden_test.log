@@ -1,0 +1,4 @@
+[test] methods: constant_zero
+[test] constant_zero decimal_addition_core: ok {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 0.0, "test_size": 200000}
+[test] constant_zero subtraction_low_data: ok {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.119994, "param_count_M": 0.0, "test_size": 200000}
+[test] constant_zero multiplication_core: ok {"exact_match_accuracy": 0.00205, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.17714583333333334, "param_count_M": 0.0, "test_size": 80000}

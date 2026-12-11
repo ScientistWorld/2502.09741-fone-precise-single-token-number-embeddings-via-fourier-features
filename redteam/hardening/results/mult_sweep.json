@@ -1,0 +1,62 @@
+{
+ "rule": "highest best validation exact match (seed 13, 100 epochs)",
+ "winner": "lr2.5e-3",
+ "winner_args": [
+  "--lr",
+  "0.0025"
+ ],
+ "candidates": {
+  "lr1e-3": {
+   "args": [
+    "--lr",
+    "0.001"
+   ],
+   "complete": true,
+   "best_val_exact_match": 0.998725,
+   "best_val_digit_accuracy": 0.9997708333333334,
+   "final_val_exact_match": 0.998075,
+   "epochs": 100
+  },
+  "lr1.5e-3": {
+   "args": [],
+   "complete": true,
+   "best_val_exact_match": 0.998075,
+   "best_val_digit_accuracy": 0.9996458333333333,
+   "final_val_exact_match": 0.995625,
+   "epochs": 100
+  },
+  "lr2.5e-3": {
+   "args": [
+    "--lr",
+    "0.0025"
+   ],
+   "complete": true,
+   "best_val_exact_match": 0.999525,
+   "best_val_digit_accuracy": 0.9999083333333333,
+   "final_val_exact_match": 0.999525,
+   "epochs": 100
+  },
+  "lr3.5e-3": {
+   "args": [
+    "--lr",
+    "0.0035"
+   ],
+   "complete": true,
+   "best_val_exact_match": 0.998625,
+   "best_val_digit_accuracy": 0.9997375,
+   "final_val_exact_match": 0.99545,
+   "epochs": 100
+  },
+  "lr5e-3": {
+   "args": [
+    "--lr",
+    "0.005"
+   ],
+   "complete": true,
+   "best_val_exact_match": 0.9977,
+   "best_val_digit_accuracy": 0.9996,
+   "final_val_exact_match": 0.996675,
+   "epochs": 100
+  }
+ }
+}

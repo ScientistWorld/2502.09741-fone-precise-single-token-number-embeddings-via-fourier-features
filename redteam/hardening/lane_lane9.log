@@ -1,0 +1,2 @@
+[train] 10:06:15 gpu1 start /home/user/redteam/hardening/runs/m3_s15 --lr 0.0025 --seed 15
+[train] 10:25:58 done /home/user/redteam/hardening/runs/m3_s15 best_val 0.99825 epochs 100 elapsed_s 1101.7

@@ -1,51 +1,66 @@
 {
+  "slice": "train",
+  "protocol": {
+    "held_out_prompts": {
+      "decimal_addition": 50000,
+      "subtraction": 50000,
+      "multiplication": 20000
+    },
+    "excluded_pairs": "canonical training and validation pairs of each task",
+    "param_cap_M": 14.6,
+    "entry_point": "bash checkpoints/<method>/predict.sh <task> <prompts_file> <output_file>"
+  },
   "experiments": {
     "decimal_addition_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.994205,
-          "answer_character_accuracy": 0.9981912836015273,
-          "operation_stress_accuracy": 0.9943519375064241,
-          "target_validity_rate": 1.0,
-          "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 1.0,
-          "tokens_per_number": 1.0,
-          "param_count_M": 13.284096,
-          "train_size": 6400,
-          "test_size": 200000
+          "exact_match_accuracy": 0.99108,
+          "operation_stress_accuracy": 0.9915287344504986,
+          "digit_accuracy": 0.9986257142857143,
+          "param_count_M": 13.28,
+          "test_size": 50000
         }
       }
     },
-    "subtraction_core": {
+    "subtraction_low_data": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.99955,
-          "answer_character_accuracy": 0.9998579686382221,
-          "operation_stress_accuracy": 0.9997053345564729,
-          "target_validity_rate": 1.0,
-          "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 1.0,
-          "tokens_per_number": 1.0,
-          "param_count_M": 13.283328,
-          "train_size": 6400,
-          "test_size": 200000
+          "exact_match_accuracy": 0.97018,
+          "operation_stress_accuracy": 0.9714050835407039,
+          "digit_accuracy": 0.993632,
+          "param_count_M": 13.28,
+          "test_size": 50000
         }
       }
     },
     "multiplication_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.95635,
-          "answer_character_accuracy": 0.9912237793448183,
-          "operation_stress_accuracy": 0.9465012599340957,
-          "target_validity_rate": 1.0,
-          "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 1.0,
-          "tokens_per_number": 1.0,
-          "param_count_M": 13.281792,
-          "train_size": 360000,
-          "test_size": 100000
+          "exact_match_accuracy": 0.99935,
+          "operation_stress_accuracy": 0.9991814258074119,
+          "digit_accuracy": 0.9998916666666666,
+          "param_count_M": 13.28,
+          "test_size": 20000
         }
+      }
+    }
+  },
+  "_status": {
+    "fone": {
+      "decimal_addition": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 37.9
+      },
+      "subtraction": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 31.6
+      },
+      "multiplication": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 30.9
       }
     }
   }

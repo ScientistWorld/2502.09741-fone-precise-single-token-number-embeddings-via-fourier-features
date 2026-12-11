@@ -1,76 +1,66 @@
 {
   "slice": "test",
-  "split": {
-    "strategy": "blake2b(prompt) parity",
-    "parity": 1
+  "protocol": {
+    "held_out_prompts": {
+      "decimal_addition": 200000,
+      "subtraction": 200000,
+      "multiplication": 80000
+    },
+    "excluded_pairs": "canonical training and validation pairs of each task",
+    "param_cap_M": 14.6,
+    "entry_point": "bash checkpoints/<method>/predict.sh <task> <prompts_file> <output_file>"
   },
-  "artifacts": [
-    {
-      "slice": "test",
-      "experiment": "decimal_addition_core",
-      "method": "fone",
-      "run_dir": "/home/user/checkpoints/fone_decimal_addition"
-    },
-    {
-      "slice": "test",
-      "experiment": "multiplication_core",
-      "method": "fone",
-      "run_dir": "/home/user/checkpoints/fone_multiplication_continued"
-    },
-    {
-      "slice": "test",
-      "experiment": "subtraction_core",
-      "method": "fone",
-      "run_dir": "/home/user/checkpoints/fone_subtraction"
-    }
-  ],
   "experiments": {
     "decimal_addition_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.9941570200802409,
-          "answer_character_accuracy": 0.9982991312752911,
-          "operation_stress_accuracy": 0.9942755544593123,
-          "target_validity_rate": 1.0,
-          "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 0.99949,
-          "tokens_per_number": 1.0,
-          "param_count_M": 13.284096,
-          "train_size": 6400,
-          "test_size": 99949
+          "exact_match_accuracy": 0.99135,
+          "operation_stress_accuracy": 0.9915412083106084,
+          "digit_accuracy": 0.9986871428571429,
+          "param_count_M": 13.28,
+          "test_size": 200000
+        }
+      }
+    },
+    "subtraction_low_data": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.97024,
+          "operation_stress_accuracy": 0.9717134400106826,
+          "digit_accuracy": 0.99365,
+          "param_count_M": 13.28,
+          "test_size": 200000
         }
       }
     },
     "multiplication_core": {
       "results": {
         "fone": {
-          "exact_match_accuracy": 0.9549028215668276,
-          "answer_character_accuracy": 0.9909808182093434,
-          "operation_stress_accuracy": 0.9445616328470839,
-          "target_validity_rate": 1.0,
-          "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 1.0,
-          "tokens_per_number": 1.0,
-          "param_count_M": 13.281792,
-          "train_size": 360000,
-          "test_size": 50114
+          "exact_match_accuracy": 0.9993125,
+          "operation_stress_accuracy": 0.9989929882142324,
+          "digit_accuracy": 0.9998791666666667,
+          "param_count_M": 13.28,
+          "test_size": 80000
         }
       }
-    },
-    "subtraction_core": {
-      "results": {
-        "fone": {
-          "exact_match_accuracy": 0.9996193986498668,
-          "answer_character_accuracy": 0.9998723865390811,
-          "operation_stress_accuracy": 0.9997215043222529,
-          "target_validity_rate": 1.0,
-          "unique_prompt_fraction": 1.0,
-          "split_coverage_ratio": 0.99842,
-          "tokens_per_number": 1.0,
-          "param_count_M": 13.283328,
-          "train_size": 6400,
-          "test_size": 99842
-        }
+    }
+  },
+  "_status": {
+    "fone": {
+      "decimal_addition": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 39.6
+      },
+      "subtraction": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 34.6
+      },
+      "multiplication": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 32.3
       }
     }
   }

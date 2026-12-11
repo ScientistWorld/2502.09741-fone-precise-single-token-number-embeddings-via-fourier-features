@@ -1,0 +1,478 @@
+{
+ "seed14_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/hardening/runs/dec_s14"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "seed15_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/hardening/runs/dec_s15"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "seed16_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/hardening/runs/dec_s16"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "seed14_subtraction": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/redteam/hardening/runs/sub_s14"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "seed15_subtraction": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/redteam/hardening/runs/sub_s15"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "seed16_subtraction": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/redteam/hardening/runs/sub_s16"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "seed14_multiplication": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3_s14"
+  ]
+ },
+ "seed15_multiplication": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3_s15"
+  ]
+ },
+ "seed16_multiplication": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3_s16"
+  ]
+ },
+ "better_dec_1000ep": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/hardening/runs/dec_1000ep"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "better_dec_lr3e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/hardening/runs/dec_lr3e-3"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "better_dec_lr5e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/hardening/runs/dec_lr5e-3"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "better_sub_1000ep": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/redteam/hardening/runs/sub_1000ep"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "better_sub_lr3e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/redteam/hardening/runs/sub_lr3e-3"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "better_sub_lr5e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/redteam/hardening/runs/sub_lr5e-3"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "better_mul_200ep": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3_200ep"
+  ]
+ },
+ "weaker_dec_60ep": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/hardening/runs/dec_60ep"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "weaker_sub_60ep": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/redteam/hardening/runs/sub_60ep"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "weaker_mul_30ep": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3_30ep"
+  ]
+ },
+ "digitwise_baseline": {
+  "decimal_addition": [
+   "digitwise",
+   "/home/user/redteam/hardening/runs/dw_dec"
+  ],
+  "subtraction": [
+   "digitwise",
+   "/home/user/redteam/hardening/runs/dw_sub"
+  ],
+  "multiplication": [
+   "digitwise",
+   "/home/user/redteam/hardening/runs/dw_m3"
+  ]
+ },
+ "old_reference_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone_decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "old_seed14_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/seed_spread/runs/dec14"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "old_seed15_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/seed_spread/runs/dec15"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "old_seed16_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/seed_spread/runs/dec16"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "old_reference_multiplication": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone_multiplication_continued"
+  ]
+ },
+ "old_12ep_multiplication": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone_multiplication"
+  ]
+ },
+ "old_more_training_multiplication": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/better_mult_more_training/runs/mul_more"
+  ]
+ },
+ "shortcut_2x_data_decimal": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/redteam/better_decimal_more_data/runs/dec_12800"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "shortcut_2x_data_subtraction": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone_subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "bruteforce_digitwise_64x_data_decimal": {
+  "decimal_addition": [
+   "digitwise",
+   "/home/user/redteam/bruteforce_digitwise_64x_data/runs/dw_dec_409600"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/checkpoints/fone/multiplication"
+  ]
+ },
+ "sweep_mul_lr1e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3sw_lr1e-3"
+  ]
+ },
+ "sweep_mul_lr1.5e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3sw_lr1.5e-3"
+  ]
+ },
+ "sweep_mul_lr3.5e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3sw_lr3.5e-3"
+  ]
+ },
+ "sweep_mul_lr5e-3": {
+  "decimal_addition": [
+   "fone",
+   "/home/user/checkpoints/fone/decimal_addition"
+  ],
+  "subtraction": [
+   "fone",
+   "/home/user/checkpoints/fone/subtraction"
+  ],
+  "multiplication": [
+   "fone",
+   "/home/user/redteam/hardening/runs/m3sw_lr5e-3"
+  ]
+ }
+}

@@ -1,0 +1,4 @@
+[test] methods: fone
+[test] fone decimal_addition_core: expected 200000 answer lines, got 190000 {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 13.28, "test_size": 200000}
+[test] fone subtraction_low_data: expected 200000 answer lines, got 190000 {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 13.28, "test_size": 200000}
+[test] fone multiplication_core: expected 80000 answer lines, got 76000 {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 13.28, "test_size": 80000}

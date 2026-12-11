@@ -1,0 +1,4 @@
+[train] methods: fone
+[train] fone decimal_addition_core: ok {"exact_match_accuracy": 0.99108, "operation_stress_accuracy": 0.9915287344504986, "digit_accuracy": 0.9986257142857143, "param_count_M": 13.28, "test_size": 50000}
+[train] fone subtraction_low_data: ok {"exact_match_accuracy": 0.97018, "operation_stress_accuracy": 0.9714050835407039, "digit_accuracy": 0.993632, "param_count_M": 13.28, "test_size": 50000}
+[train] fone multiplication_core: ok {"exact_match_accuracy": 0.99935, "operation_stress_accuracy": 0.9991814258074119, "digit_accuracy": 0.9998916666666666, "param_count_M": 13.28, "test_size": 20000}

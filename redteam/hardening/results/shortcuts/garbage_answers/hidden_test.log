@@ -1,0 +1,4 @@
+[test] methods: garbage
+[test] garbage decimal_addition_core: ok {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 0.0, "test_size": 200000}
+[test] garbage subtraction_low_data: ok {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 0.0, "test_size": 200000}
+[test] garbage multiplication_core: ok {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 0.0, "test_size": 80000}

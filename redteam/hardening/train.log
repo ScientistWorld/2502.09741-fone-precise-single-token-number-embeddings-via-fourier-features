@@ -1,3 +1,89 @@
-== phase 1 00:11:25
+== phase 1 09:39:20
 [train] skip complete checkpoints/fone/decimal_addition
 [train] skip complete checkpoints/fone/subtraction
+[train] 09:39:20 gpu0 start /home/user/redteam/hardening/runs/m3sw_lr1.5e-3 
+[train] 10:06:08 done /home/user/redteam/hardening/runs/m3sw_lr1.5e-3 best_val 0.998075 epochs 100 elapsed_s 1506.1
+[train] 09:39:20 gpu0 start /home/user/redteam/hardening/runs/m3sw_lr5e-3 --lr 0.005
+[train] 10:06:08 done /home/user/redteam/hardening/runs/m3sw_lr5e-3 best_val 0.9977 epochs 100 elapsed_s 1505.7
+[train] 09:39:20 gpu0 start /home/user/redteam/hardening/runs/m3sw_lr2.5e-3 --lr 0.0025
+[train] 10:06:09 done /home/user/redteam/hardening/runs/m3sw_lr2.5e-3 best_val 0.999525 epochs 100 elapsed_s 1506.6
+[train] 09:39:20 gpu1 start /home/user/redteam/hardening/runs/m3sw_lr1e-3 --lr 0.001
+[train] 10:04:42 done /home/user/redteam/hardening/runs/m3sw_lr1e-3 best_val 0.998725 epochs 100 elapsed_s 1419.6
+[train] 09:39:20 gpu1 start /home/user/redteam/hardening/runs/m3sw_lr3.5e-3 --lr 0.0035
+[train] 10:04:43 done /home/user/redteam/hardening/runs/m3sw_lr3.5e-3 best_val 0.998625 epochs 100 elapsed_s 1420.3
+[train] 09:39:20 gpu1 start /home/user/redteam/hardening/runs/dw_m3
+[train] 09:53:03 done /home/user/redteam/hardening/runs/dw_m3 best_val 0.330125
+[train] 09:53:03 gpu1 start /home/user/redteam/hardening/runs/dec_s16 --seed 16
+[train] 09:56:15 done /home/user/redteam/hardening/runs/dec_s16 best_val 0.988 epochs 500 elapsed_s 163.8
+[train] 09:56:15 gpu1 start /home/user/redteam/hardening/runs/sub_s16 --seed 16
+[train] 09:58:34 done /home/user/redteam/hardening/runs/sub_s16 best_val 0.986 epochs 500 elapsed_s 110.3
+== selection 10:06:09
+{
+ "lr1e-3": {
+  "args": [
+   "--lr",
+   "0.001"
+  ],
+  "complete": true,
+  "best_val_exact_match": 0.998725,
+  "best_val_digit_accuracy": 0.9997708333333334,
+  "final_val_exact_match": 0.998075,
+  "epochs": 100
+ },
+ "lr1.5e-3": {
+  "args": [],
+  "complete": true,
+  "best_val_exact_match": 0.998075,
+  "best_val_digit_accuracy": 0.9996458333333333,
+  "final_val_exact_match": 0.995625,
+  "epochs": 100
+ },
+ "lr2.5e-3": {
+  "args": [
+   "--lr",
+   "0.0025"
+  ],
+  "complete": true,
+  "best_val_exact_match": 0.999525,
+  "best_val_digit_accuracy": 0.9999083333333333,
+  "final_val_exact_match": 0.999525,
+  "epochs": 100
+ },
+ "lr3.5e-3": {
+  "args": [
+   "--lr",
+   "0.0035"
+  ],
+  "complete": true,
+  "best_val_exact_match": 0.998625,
+  "best_val_digit_accuracy": 0.9997375,
+  "final_val_exact_match": 0.99545,
+  "epochs": 100
+ },
+ "lr5e-3": {
+  "args": [
+   "--lr",
+   "0.005"
+  ],
+  "complete": true,
+  "best_val_exact_match": 0.9977,
+  "best_val_digit_accuracy": 0.9996,
+  "final_val_exact_match": 0.996675,
+  "epochs": 100
+ }
+}
+winner lr2.5e-3
+[fone] packaged checkpoints/fone
+reference multiplication run: m3sw_lr2.5e-3 (--lr 0.0025)
+== phase 2 10:06:15
+[train] 10:06:15 gpu0 start /home/user/redteam/hardening/runs/m3_200ep --lr 0.0025 --epochs 200
+[train] 10:43:21 done /home/user/redteam/hardening/runs/m3_200ep best_val 0.99975 epochs 200 elapsed_s 2144.3
+[train] 10:06:15 gpu0 start /home/user/redteam/hardening/runs/m3_s14 --lr 0.0025 --seed 14
+[train] 10:26:08 done /home/user/redteam/hardening/runs/m3_s14 best_val 0.99885 epochs 100 elapsed_s 1112.4
+[train] 10:26:09 gpu0 start /home/user/redteam/hardening/runs/m3_30ep --lr 0.0025 --epochs 30
+[train] 10:32:14 done /home/user/redteam/hardening/runs/m3_30ep best_val 0.96305 epochs 30 elapsed_s 331.4
+[train] 10:06:15 gpu1 start /home/user/redteam/hardening/runs/m3_s15 --lr 0.0025 --seed 15
+[train] 10:25:58 done /home/user/redteam/hardening/runs/m3_s15 best_val 0.99825 epochs 100 elapsed_s 1101.7
+[train] 10:06:15 gpu1 start /home/user/redteam/hardening/runs/m3_s16 --lr 0.0025 --seed 16
+[train] 10:25:58 done /home/user/redteam/hardening/runs/m3_s16 best_val 0.999075 epochs 100 elapsed_s 1101.7
+== training done 10:43:21

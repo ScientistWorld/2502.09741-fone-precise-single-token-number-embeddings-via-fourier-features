@@ -1,1 +1,2 @@
-[train] 00:11:25 gpu0 start /home/user/redteam/hardening/runs/mulsw_lr3e-3 --lr 0.003
+[train] 09:39:20 gpu0 start /home/user/redteam/hardening/runs/m3sw_lr2.5e-3 --lr 0.0025
+[train] 10:06:09 done /home/user/redteam/hardening/runs/m3sw_lr2.5e-3 best_val 0.999525 epochs 100 elapsed_s 1506.6

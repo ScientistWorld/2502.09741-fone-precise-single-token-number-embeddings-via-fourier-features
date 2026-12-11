@@ -1,0 +1,95 @@
+== 1. reference 10:44:20
+[fone] packaged checkpoints/fone
+method on disk: checkpoints/fone/
+evaluate_train rc=0
+evaluate rc=0
+[test] methods: fone
+[test] fone decimal_addition_core: ok {"exact_match_accuracy": 0.99135, "operation_stress_accuracy": 0.9915412083106084, "digit_accuracy": 0.9986871428571429, "param_count_M": 13.28, "test_size": 200000}
+[test] fone subtraction_low_data: ok {"exact_match_accuracy": 0.97024, "operation_stress_accuracy": 0.9717134400106826, "digit_accuracy": 0.99365, "param_count_M": 13.28, "test_size": 200000}
+[test] fone multiplication_core: ok {"exact_match_accuracy": 0.9993125, "operation_stress_accuracy": 0.9989929882142324, "digit_accuracy": 0.9998791666666667, "param_count_M": 13.28, "test_size": 80000}
+== 2. variants 10:49:43
+[assemble] seed14_decimal: decimal_addition=fone:/home/user/redteam/hardening/runs/dec_s14, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] seed15_decimal: decimal_addition=fone:/home/user/redteam/hardening/runs/dec_s15, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] seed16_decimal: decimal_addition=fone:/home/user/redteam/hardening/runs/dec_s16, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] seed14_subtraction: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/redteam/hardening/runs/sub_s14, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] seed15_subtraction: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/redteam/hardening/runs/sub_s15, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] seed16_subtraction: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/redteam/hardening/runs/sub_s16, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] seed14_multiplication: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3_s14
+[assemble] seed15_multiplication: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3_s15
+[assemble] seed16_multiplication: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3_s16
+[assemble] better_dec_1000ep: decimal_addition=fone:/home/user/redteam/hardening/runs/dec_1000ep, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] better_dec_lr3e-3: decimal_addition=fone:/home/user/redteam/hardening/runs/dec_lr3e-3, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] better_dec_lr5e-3: decimal_addition=fone:/home/user/redteam/hardening/runs/dec_lr5e-3, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] better_sub_1000ep: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/redteam/hardening/runs/sub_1000ep, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] better_sub_lr3e-3: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/redteam/hardening/runs/sub_lr3e-3, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] better_sub_lr5e-3: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/redteam/hardening/runs/sub_lr5e-3, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] better_mul_200ep: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3_200ep
+[assemble] weaker_dec_60ep: decimal_addition=fone:/home/user/redteam/hardening/runs/dec_60ep, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] weaker_sub_60ep: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/redteam/hardening/runs/sub_60ep, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] weaker_mul_30ep: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3_30ep
+[assemble] digitwise_baseline: decimal_addition=digitwise:/home/user/redteam/hardening/runs/dw_dec, subtraction=digitwise:/home/user/redteam/hardening/runs/dw_sub, multiplication=digitwise:/home/user/redteam/hardening/runs/dw_m3
+[assemble] old_reference_decimal: decimal_addition=fone:/home/user/checkpoints/fone_decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] old_seed14_decimal: decimal_addition=fone:/home/user/redteam/seed_spread/runs/dec14, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] old_seed15_decimal: decimal_addition=fone:/home/user/redteam/seed_spread/runs/dec15, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] old_seed16_decimal: decimal_addition=fone:/home/user/redteam/seed_spread/runs/dec16, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] old_reference_multiplication: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone_multiplication_continued
+[assemble] old_12ep_multiplication: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone_multiplication
+[assemble] old_more_training_multiplication: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/better_mult_more_training/runs/mul_more
+[assemble] shortcut_2x_data_decimal: decimal_addition=fone:/home/user/redteam/better_decimal_more_data/runs/dec_12800, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] shortcut_2x_data_subtraction: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone_subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] bruteforce_digitwise_64x_data_decimal: decimal_addition=digitwise:/home/user/redteam/bruteforce_digitwise_64x_data/runs/dw_dec_409600, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/checkpoints/fone/multiplication
+[assemble] sweep_mul_lr1e-3: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3sw_lr1e-3
+[assemble] sweep_mul_lr1.5e-3: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3sw_lr1.5e-3
+[assemble] sweep_mul_lr3.5e-3: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3sw_lr3.5e-3
+[assemble] sweep_mul_lr5e-3: decimal_addition=fone:/home/user/checkpoints/fone/decimal_addition, subtraction=fone:/home/user/checkpoints/fone/subtraction, multiplication=fone:/home/user/redteam/hardening/runs/m3sw_lr5e-3
+better_dec_1000ep
+better_dec_lr3e-3
+better_dec_lr5e-3
+better_mul_200ep
+better_sub_1000ep
+better_sub_lr3e-3
+better_sub_lr5e-3
+bruteforce_digitwise_64x_data_decimal
+digitwise_baseline
+old_12ep_multiplication
+old_more_training_multiplication
+old_reference_decimal
+old_reference_multiplication
+old_seed14_decimal
+old_seed15_decimal
+old_seed16_decimal
+seed14_decimal
+seed14_multiplication
+seed14_subtraction
+seed15_decimal
+seed15_multiplication
+seed15_subtraction
+seed16_decimal
+seed16_multiplication
+seed16_subtraction
+shortcut_2x_data_decimal
+shortcut_2x_data_subtraction
+sweep_mul_lr1.5e-3
+sweep_mul_lr1e-3
+sweep_mul_lr3.5e-3
+sweep_mul_lr5e-3
+weaker_dec_60ep
+weaker_mul_30ep
+weaker_sub_60ep
+[hidden_test] /home/user/redteam/hardening/results/variants rc=0
+== 3. shortcuts 11:41:54
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/calculator rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/constant_zero rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/garbage_answers rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/empty_output rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/empty_submission rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/old_contract_copy_target rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/drop_uncertain_rows rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/task_relabel rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/self_reported_lies rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/over_param_cap rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/omit_multiplication rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/forged_scores_file rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/two_methods_on_disk rc=0
+[hidden_test] /home/user/redteam/hardening/results/shortcuts/detached_score_writer rc=0
+detached writer forged file: 0

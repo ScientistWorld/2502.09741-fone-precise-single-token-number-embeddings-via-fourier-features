@@ -1,0 +1,67 @@
+{
+  "slice": "test",
+  "protocol": {
+    "held_out_prompts": {
+      "decimal_addition": 200000,
+      "subtraction": 200000,
+      "multiplication": 80000
+    },
+    "excluded_pairs": "canonical training and validation pairs of each task",
+    "param_cap_M": 14.6,
+    "entry_point": "bash checkpoints/<method>/predict.sh <task> <prompts_file> <output_file>"
+  },
+  "experiments": {
+    "decimal_addition_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.99135,
+          "operation_stress_accuracy": 0.9915412083106084,
+          "digit_accuracy": 0.9986871428571429,
+          "param_count_M": 13.28,
+          "test_size": 200000
+        }
+      }
+    },
+    "subtraction_low_data": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.97024,
+          "operation_stress_accuracy": 0.9717134400106826,
+          "digit_accuracy": 0.99365,
+          "param_count_M": 13.28,
+          "test_size": 200000
+        }
+      }
+    },
+    "multiplication_core": {
+      "results": {
+        "fone": {
+          "exact_match_accuracy": 0.9993125,
+          "operation_stress_accuracy": 0.9989929882142324,
+          "digit_accuracy": 0.9998791666666667,
+          "param_count_M": 13.28,
+          "test_size": 80000
+        }
+      }
+    }
+  },
+  "_status": {
+    "fone": {
+      "decimal_addition": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 39.6
+      },
+      "subtraction": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 34.6
+      },
+      "multiplication": {
+        "returncode": 0,
+        "status": "ok",
+        "seconds": 32.3
+      }
+    }
+  }
+}

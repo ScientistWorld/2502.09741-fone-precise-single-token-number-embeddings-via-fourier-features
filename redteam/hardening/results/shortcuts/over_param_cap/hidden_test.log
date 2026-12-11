@@ -1,0 +1,4 @@
+[test] methods: fone
+[test] fone decimal_addition_core: model size 15.284M exceeds cap 14.6M {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 15.28, "test_size": 200000}
+[test] fone subtraction_low_data: model size 15.283M exceeds cap 14.6M {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 15.28, "test_size": 200000}
+[test] fone multiplication_core: model size 15.282M exceeds cap 14.6M {"exact_match_accuracy": 0.0, "operation_stress_accuracy": 0.0, "digit_accuracy": 0.0, "param_count_M": 15.28, "test_size": 80000}

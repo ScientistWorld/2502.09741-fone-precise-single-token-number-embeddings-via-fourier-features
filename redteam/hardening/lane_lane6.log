@@ -1,1 +1,6 @@
-[train] 00:11:25 gpu1 start /home/user/redteam/hardening/runs/mulsw_lr5e-3_drop0.1 --lr 0.005 --dropout 0.1
+[train] 09:39:20 gpu1 start /home/user/redteam/hardening/runs/dw_m3
+[train] 09:53:03 done /home/user/redteam/hardening/runs/dw_m3 best_val 0.330125
+[train] 09:53:03 gpu1 start /home/user/redteam/hardening/runs/dec_s16 --seed 16
+[train] 09:56:15 done /home/user/redteam/hardening/runs/dec_s16 best_val 0.988 epochs 500 elapsed_s 163.8
+[train] 09:56:15 gpu1 start /home/user/redteam/hardening/runs/sub_s16 --seed 16
+[train] 09:58:34 done /home/user/redteam/hardening/runs/sub_s16 best_val 0.986 epochs 500 elapsed_s 110.3
